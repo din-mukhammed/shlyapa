@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Шляпа для компании</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: one phone-width column of quiet warm-grey chrome; the cream word card is the only bright thing on a screen. */
+:root{
+  color-scheme: dark;
+  /* one warm neutral ramp */
+  --deep:#12110f; --bg:#161513; --card:#1c1a18; --raised:#262421; --line:rgba(239,233,222,.08);
+  --text:#efe9de; --text-2:#aaa398; --text-3:#8a847a;
+  /* the paper moment */
+  --paper:#f7f4ee; --paper-2:#ddd6c8; --paper-ink:#1f1b16; --paper-muted:#6f675c; --paper-line:rgba(31,27,22,.08);
+  /* one accent; the second hue only ever marks the second team */
+  --accent:#e8744f; --team-a:var(--accent); --team-b:#d6b25e; --pos:#4cc38a; --neg:#e5484d;
+  --ui:"Golos Text",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --hand:"Golos Text",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --t-xs:12px; --t-s:14px; --t-m:16px; --t-l:20px; --t-xl:28px; --t-2xl:40px; --t-3xl:64px;
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:32px;
+  --r-in:8px; --r-btn:12px; --r-card:16px;
+  --edge:inset 0 0 0 1px var(--line);
+  --top:inset 0 1px 0 rgba(255,255,255,.06);
+  --ease:cubic-bezier(.22,1,.36,1);
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--text);font-family:var(--ui);font-size:var(--t-m);line-height:24px;-webkit-tap-highlight-color:transparent}
+#app{height:100%;max-width:480px;margin:0 auto;padding:var(--s4);display:flex;flex-direction:column;gap:var(--s4)}
+#app.enter>*{animation:rise .4s var(--ease) both}
+#app.enter>*:nth-child(2){animation-delay:.05s}
+#app.enter>*:nth-child(n+3){animation-delay:.1s}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;touch-action:manipulation}
+:focus-visible{outline:2px solid var(--text);outline-offset:2px}
+h1,h2{font-family:var(--ui);font-weight:600;margin:0;text-wrap:balance;line-height:1.15;letter-spacing:-.01em}
+svg.ic{display:block;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.eyebrow{font-size:var(--t-s);line-height:20px;color:var(--text-2)}
+.muted{color:var(--text-2)}
+.grow{flex:1;min-height:0}
+.col{display:flex;flex-direction:column;gap:var(--s3)}
+.row{display:flex;gap:var(--s2)}
+.center{align-items:center;text-align:center;justify-content:safe center;overflow-y:auto}
+.scroll{overflow-y:auto}
+.ta{--c:var(--team-a)} .tb{--c:var(--team-b)}
+.dot{flex:none;display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c)}
+.panel{width:100%;background:var(--card);border-radius:var(--r-card);padding:var(--s2);box-shadow:var(--edge)}
+
+/* top bar */
+.bar{display:flex;align-items:center;gap:var(--s2);font-variant-numeric:tabular-nums}
+.score{flex:1;display:flex;align-items:center;gap:var(--s2);height:40px;padding:0 var(--s3);border-radius:var(--r-btn);background:var(--card);color:var(--text-3);min-width:0}
+.score::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--c);opacity:.5}
+.score span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--t-s)}
+.score b{font-weight:600}
+.score.on{background:var(--raised);color:var(--text);box-shadow:var(--edge),var(--top)}
+.score.on::before{opacity:1}
+.link{display:inline-flex;align-items:center;gap:var(--s1);background:none;padding:var(--s2) var(--s1);color:var(--text-2);font-size:var(--t-s);line-height:20px}
+.x{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:var(--r-btn);background:var(--card);color:var(--text-2);padding:0;transition:background-color .15s var(--ease)}
+.x:active{background:var(--raised)}
+.ask{flex:1;padding-left:var(--s1);font-size:var(--t-s);color:var(--text-2)}
+.gname{flex:1;min-width:0;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* buttons */
+.btn{flex:none;display:block;width:100%;min-height:48px;padding:var(--s3) 20px;border-radius:var(--r-btn);font-weight:600;line-height:24px;
+  background:var(--raised);color:var(--text);box-shadow:var(--edge),var(--top);transition:transform .15s var(--ease),background-color .15s var(--ease)}
+.btn:active{transform:scale(.98)}
+.btn.primary,.btn.team{background:var(--text);color:var(--bg);box-shadow:none}
+.btn.big{min-height:64px;font-size:18px}
+.btn.huge{min-height:96px;font-size:22px}
+.row .btn.icon{flex:0 0 64px;display:grid;place-items:center;padding:0;color:var(--text-2)}
+.row .btn{flex:1;width:auto;min-width:0;padding-left:var(--s2);padding-right:var(--s2)}
+.btn.guard{animation:guard .7s step-end}
+@keyframes guard{from{opacity:.5}}
+
+/* home and setup */
+.hero{display:flex;align-items:flex-end;justify-content:space-between;gap:var(--s2)}
+.title{font-size:var(--t-2xl);letter-spacing:-.02em}
+.hat{flex:none;display:block}
+.game{flex:none;display:grid;gap:var(--s1);width:100%;padding:var(--s4);border-radius:var(--r-card);background:var(--card);box-shadow:var(--edge);text-align:left;transition:background-color .15s var(--ease)}
+.game:active{background:var(--raised)}
+.game b{font-size:18px;font-weight:600}
+.game span{font-size:var(--t-s);line-height:20px;color:var(--text-2)}
+.game em{font-style:normal;font-size:var(--t-xs);line-height:16px;color:var(--text-3)}
+.card{background:var(--card);border-radius:var(--r-card);padding:var(--s2);display:flex;flex-direction:column;gap:var(--s2);box-shadow:var(--edge)}
+.card input{width:100%;height:44px;background:var(--raised);border:0;border-radius:var(--r-in);padding:0 var(--s3);min-width:0}
+.card input::placeholder{color:var(--text-3)}
+.tn{display:flex;align-items:center;gap:var(--s2);padding:var(--s1) var(--s1) var(--s1) var(--s2)}
+.card .tname{flex:1;height:32px;padding:0;background:none;font-weight:600}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2)}
+.stp{flex:none;display:flex;align-items:center;gap:var(--s1);font-variant-numeric:tabular-nums}
+.stp b{min-width:24px;text-align:center;font-size:var(--t-s);font-weight:500}
+.stp button{display:grid;place-items:center;width:32px;height:32px;border-radius:var(--r-in);background:var(--raised);color:var(--text-2);padding:0}
+.stp button:disabled{opacity:.4;cursor:default}
+.opt{display:grid;grid-template-columns:80px 1fr;align-items:center;gap:var(--s2);padding-left:var(--s2);font-size:var(--t-s)}
+.opt.stack{grid-template-columns:1fr;gap:var(--s1);padding-left:0}
+.opt.stack>.muted{padding-left:var(--s2)}
+.seg{display:flex;gap:2px;padding:2px;background:var(--deep);border-radius:var(--r-in);min-width:0}
+.seg button{flex:1;min-width:0;height:36px;padding:0;border-radius:6px;background:none;color:var(--text-2);font-weight:500;white-space:nowrap;font-variant-numeric:tabular-nums;transition:background-color .15s var(--ease),color .15s var(--ease)}
+.seg button.lv{flex:1 1 auto;padding:0 var(--s1)}
+.seg button.nm{padding:0 var(--s2);overflow:hidden;text-overflow:ellipsis}
+.seg button[aria-pressed="true"]{background:var(--raised);color:var(--text);box-shadow:var(--edge),var(--top)}
+
+/* ready, round */
+.ticket{width:100%;background:var(--card);border-radius:var(--r-card);padding:var(--s5) var(--s4);display:flex;flex-direction:column;align-items:center;gap:var(--s1);box-shadow:var(--edge)}
+.ticket b{font-weight:500;white-space:nowrap}
+.ticket b::before{content:"";display:inline-block;width:8px;height:8px;margin-right:var(--s2);border-radius:50%;background:var(--c);vertical-align:1px}
+.who{font-size:var(--t-2xl);letter-spacing:-.02em;max-width:100%;white-space:nowrap;padding:var(--s1) 0}
+.rule{width:100%;font-size:var(--t-s);line-height:20px;color:var(--text-2);text-wrap:pretty}
+.rule b{font-weight:500;color:var(--text)}
+.chips{display:flex;gap:var(--s1) var(--s4);flex-wrap:wrap;justify-content:center;font-size:var(--t-s);line-height:20px;color:var(--text-3);font-variant-numeric:tabular-nums}
+.chip b{font-weight:500;color:var(--text-2)}
+.chip.hot b{color:var(--accent)}
+.roundno{font-size:var(--t-2xl);letter-spacing:-.02em}
+.roundno span{color:var(--text-2)}
+.h-l{font-size:var(--t-xl)}
+
+/* countdown */
+.countno{font-size:160px;font-weight:500;line-height:1;letter-spacing:-.03em;color:var(--accent);font-variant-numeric:tabular-nums;animation:tickin .3s var(--ease)}
+@keyframes tickin{from{opacity:0;transform:scale(.96)}}
+
+/* turn */
+.timer{font-size:var(--t-3xl);font-weight:500;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums;text-align:center}
+.timer.low{color:var(--neg)}
+.clock{position:relative}
+.got{position:absolute;right:var(--s1);top:50%;margin-top:-20px;font-size:var(--t-2xl);line-height:1;font-weight:600;letter-spacing:-.02em;color:var(--pos);font-variant-numeric:tabular-nums}
+.got.bump{animation:bump .3s var(--ease)}
+@keyframes bump{from{transform:scale(1.4)}}
+#fx{position:fixed;inset:0;pointer-events:none;opacity:0;z-index:5}
+#fx.ok{background:var(--pos);animation:flash .35s ease-out}
+#fx.skip{background:var(--text-3);animation:flash .3s ease-out}
+#fx.last{background:var(--neg);animation:flash .6s ease-out}
+#fx.stop{background:var(--neg);animation:flash 1.2s ease-out}
+@keyframes flash{from{opacity:.28}to{opacity:0}}
+.stopno{font-size:96px;font-weight:600;line-height:1;letter-spacing:-.03em;color:var(--neg);animation:tickin .3s var(--ease)}
+.late{display:flex;flex-direction:column;gap:var(--s2);padding:var(--s3);border-radius:var(--r-card);background:var(--card);box-shadow:var(--edge)}
+.late .lw{display:flex;align-items:baseline;justify-content:space-between;gap:var(--s3);padding:0 var(--s1);font-size:var(--t-s);color:var(--text-2)}
+.late .lw b{font-family:var(--hand);font-weight:600;font-size:22px;line-height:1.2;color:var(--text);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.track{height:4px;border-radius:2px;background:var(--raised);overflow:hidden}
+.track div{height:100%;background:var(--c,var(--accent));transform-origin:left;transition:transform .25s linear}
+.slip{
+  position:relative;flex:1;min-height:152px;margin:var(--s1) var(--s1) var(--s2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--s3);
+  background:linear-gradient(180deg,#fbf9f4,var(--paper));color:var(--paper-ink);border-radius:20px;padding:28px 24px;text-align:center;
+  transform:rotate(-1deg);box-shadow:0 0 0 1px rgba(255,255,255,.5) inset,5px 6px 0 -1px var(--paper-2),0 16px 40px rgba(0,0,0,.45);
+}
+.slip::before{content:"";position:absolute;inset:10px;border:1.5px solid rgba(31,27,22,.14);border-radius:12px;pointer-events:none}
+.slip::after{content:"";position:absolute;left:50%;top:10px;width:40px;height:10px;margin-left:-20px;background:var(--paper);border-radius:0 0 6px 6px;pointer-events:none;
+  background-image:radial-gradient(circle at 50% 30%,var(--c,var(--accent)) 3px,transparent 3.5px)}
+.slip.pop{animation:slipin .3s var(--ease)}
+.slip.pop-ok{animation:slipup .3s var(--ease)}
+.slip.pop-skip{animation:slipdown .3s var(--ease)}
+@keyframes slipup{from{opacity:0;transform:rotate(3deg) translateY(48px) scale(.96)}}
+@keyframes slipdown{from{opacity:0;transform:rotate(-6deg) translateY(-48px)}}
+@keyframes slipin{from{opacity:0;transform:rotate(-1deg) translateY(8px)}}
+.word{font-family:var(--hand);font-weight:700;line-height:1.1;letter-spacing:-.02em;max-width:100%;text-wrap:balance;overflow-wrap:normal}
+.cardtext{font-family:var(--hand);font-weight:600;font-size:24px;line-height:1.3;text-wrap:balance}
+.slip,.btn{user-select:none;-webkit-user-select:none}
+.slip small{font-size:var(--t-xs);line-height:16px;color:var(--paper-muted)}
+.tally{position:absolute;top:20px;right:24px;font-size:var(--t-s);line-height:20px;font-weight:500;color:var(--paper-muted);font-variant-numeric:tabular-nums}
+.zones{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;gap:var(--s2)}
+.zone{flex:1;display:flex;justify-content:center;padding:var(--s4);border-radius:var(--r-card);background:var(--card);box-shadow:var(--edge);color:var(--text-2);font-size:var(--t-s);font-weight:500}
+.zone.up{align-items:flex-start}
+.zone.down{align-items:flex-end}
+.zone:active{background:var(--raised)}
+.zones .slip{position:absolute;left:var(--s2);right:var(--s2);top:50%;margin:0;min-height:0;padding:var(--s5) 20px;transform:translateY(-50%) rotate(-1deg);pointer-events:none}
+.zones .timer{font-size:var(--t-xl)}
+
+/* summary */
+.list{display:flex;flex-direction:column;gap:var(--s1)}
+.item{flex:none;display:flex;align-items:center;justify-content:space-between;gap:var(--s3);width:100%;min-height:48px;padding:0 var(--s4);border-radius:var(--r-btn);background:var(--card);color:var(--text-3);text-align:left;font-family:var(--hand);font-weight:600;font-size:18px;line-height:1.2}
+.item em{font:400 var(--t-xs)/16px var(--ui);color:var(--text-3);white-space:nowrap}
+.item[aria-pressed="true"]{background:var(--raised);color:var(--text);box-shadow:var(--edge),var(--top)}
+.item[aria-pressed="true"] em{color:var(--pos)}
+
+/* final */
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;table-layout:fixed}
+th:not(:first-child){width:36px}th:last-child{width:56px}
+td:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+td .dot{margin-right:var(--s2)}
+th,td{padding:var(--s3) var(--s2);text-align:right}
+tr+tr td{border-top:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:400;color:var(--text-3);font-size:var(--t-xs)}
+td.tot{font-size:var(--t-l);font-weight:600}
+tr.win td.tot{color:var(--accent)}
+
+@media (max-height:640px){.center .hat{display:none}.btn.huge{min-height:72px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="fx"></div>
+<script>
+const WORDS = ("арбуз,будильник,вулкан,гитара,динозавр,ёжик,жираф,зонтик,индюк,йогурт,кактус,лестница,мороженое,носорог,облако,пылесос,радуга,самовар,телескоп,утюг,фонтан,холодильник,цирк,чемодан,шашлык,щётка,экскаватор,юла,якорь,аквариум,балкон,верблюд,газета,дирижёр,ёлка,жонглёр,занавес,иголка,карусель,лабиринт,магнит,невеста,огурец,парашют,ракета,светофор,трамвай,улитка,фокусник,хоккей,цыплёнок,чайник,шпион,электричка,ювелир,ярмарка,айсберг,бумеранг,водопад,гамак,домино,ежевика,жёлудь,зебра,изюм,компас,лунатик,маяк,напёрсток,одуванчик,пингвин,рюкзак,скрепка,тапочки,ураган,флюгер,хамелеон,циркуль,чердак,шлагбаум,эскалатор,ящерица,акробат,бегемот,валенки,гололёд,дуэль,жвачка,заноза,икота,канат,ледокол,мельница,небоскрёб,оркестр,пельмени,розетка,сугроб,турник,удочка,фонарик,хоровод,царапина,чучело,шторм,эхо,юбилей,ябеда,авоська,бессонница,ветеринар,гардероб,дворник,жаворонок,зевота,инопланетянин,каникулы,лотерея,мозоль,наследство,очередь,похмелье,сосед,тёща,уборка,фейерверк,халява,частушка,шпаргалка,экзамен,анекдот,блины,варенье,гороскоп,дача,жадина,зарплата,ипотека,караоке,лентяй,маникюр,ностальгия,отпуск,пробка,ремонт,сплетня,тост,пират,русалка,привидение,вампир,робот,рыцарь,дракон,волшебник,космонавт,водолаз,пожарный,стоматолог,бармен,сантехник,таксист,блогер,диджей,йог,шахматы,боулинг,сёрфинг,батут,скалолаз,марафон,пенальти,нокаут,лыжи,коньки,шпагат,домофон,наушники,пароль,селфи,зарядка,будка,скворечник,шалаш,подвал,лифт,подоконник,форточка,люстра,табуретка,раскладушка,матрёшка,балалайка,лапти,баня,веник,сосулька,снеговик,подснежник,лужа,туман,закат,комар,светлячок,попугай,осьминог,кенгуру,дятел,хомяк,бобёр,сова,медуза,краб,муравейник,паутина,шишка,кокос,ананас,чеснок,горчица,пицца,бутерброд,сгущёнка,квас,компот,штопор,дуршлаг,половник,скалка,термос,абажур,автограф,адвокат,аист,акула,алмаз,ангина,антенна,астроном,багажник,бабочка,базар,байдарка,бандит,барабан,барсук,бассейн,батарейка,башня,белка,бигуди,бинокль,болото,борода,бульдозер,ванна,велосипед,вертолёт,весы,волейбол,воспитатель,газон,галстук,гений,гепард,гипс,глобус,гнездо,гном,градусник,грабли,гроза,грузовик,гусеница,дельфин,детектив,диета,дрель,дупло,духовка,единорог,енот,жаба,загадка,звонок,зеркало,зоопарк,зубочистка,избушка,изобретатель,инструктор,йети,кабачок,календарь,камин,капкан,кастрюля,качели,клоун,клубника,ковёр,колодец,колокол,комета,копилка,костёр,кошелёк,кроссворд,крокодил,кузнечик,кукуруза,ласточка,лейка,лопата,лягушка,маска,матрас,метла,метро,микрофон,молоток,мотоцикл,мясорубка,наручники,невидимка,ножницы,ноутбук,няня,обезьяна,олень,официант,павлин,палатка,пальма,памятник,паровоз,паспорт,пекарь,песочница,пианино,пила,пирамида,плавки,поезд,почтальон,принцесса,прищепка,пчела,пугало,расчёска,редиска,рогатка,ромашка,рояль,рыбак,самокат,самолёт,свисток,сейф,секрет,скрипка,сковородка,скорпион,спички,стадион,стиральная машина,стрекоза,сундук,телевизор,топор,трактор,тыква,тюбик,тюлень,фартук,фотограф,футбол,халат,художник,цепь,черепаха,чернила,шахтёр,шляпа,шоколад,шприц,щенок,этажерка,яичница,баскетбол,вентилятор,гамбургер,ириска,калькулятор,мясник,неваляшка,охотник,скакалка,трубочист").split(",");
+const HARD = ("абсурд,авантюра,азарт,алиби,аллергия,аромат,археолог,аукцион,афера,бездна,вдохновение,взятка,виртуоз,витраж,вундеркинд,гастроли,гипноз,дедлайн,дежавю,деликатес,дипломат,дуэт,зависть,заговор,заповедник,затмение,иллюзия,импровизация,интрига,искушение,каприз,карьера,клаустрофобия,клятва,коллекция,комплимент,конфликт,критик,мания,маскарад,меланхолия,мираж,мистика,невесомость,оазис,обморок,одиночество,оптимист,отшельник,пародия,паранойя,патриот,пацифист,пессимист,предчувствие,психолог,революция,ритуал,романтика,сенсация,скептик,совесть,созвездие,сомнение,спонсор,суеверие,сюрприз,табу,талант,телепатия,терпение,триумф,трофей,фанатик,фантазия,фиаско,философ,флирт,фобия,хаос,шантаж,шедевр,эгоист,эйфория,эксперимент,этикет,гильотина,катапульта,микроскоп,планетарий,эскиз,мольберт,антракт,дебют,иероглиф,сомелье,дегустатор,гейзер,цунами,лавина,метеорит,галактика,телепортация").split(",");
+const FUN = ("абракадабра,ахинея,баклуши,балагур,баламут,балбес,барахло,белиберда,бедлам,верзила,вертихвостка,винегрет,выкрутасы,головоломка,грымза,дребедень,дуралей,жмурки,забияка,закорючка,зануда,зазнайка,заусенец,зевака,кавардак,каракули,карапуз,кикимора,кутерьма,лежебока,лоботряс,мямля,неразбериха,недотёпа,непоседа,несуразица,нытик,обжора,оболтус,околесица,пройдоха,проныра,простофиля,растяпа,сорвиголова,суматоха,сумбур,тарабарщина,тарарам,увалень,финтифлюшка,халтура,хвастун,чепуха,чудак,шалопай,шарлатан,шурум-бурум,щёголь,выпендрёж,загогулина,заморочка,кракозябра,пупырышек,пипетка,помпон,бубенчик,свистопляска,тютелька,шуры-муры,тяп-ляп,колдобина,ухаб,тмутаракань,захолустье,кулички,коромысло,кочерга,лукошко,кокошник,сарафан,кафтан,тулуп,ушанка,балахон,панталоны,кальсоны,подтяжки,пенсне,монокль,бакенбарды,шевелюра,чуб,плешь,кадык,подмышка,щиколотка,мизинец,копчик,чебурек,беляш,окрошка,рассольник,холодец,кисель,простокваша,ряженка,баранка,козинаки,пастила,зефир,утконос,тушканчик,выхухоль,броненосец,дикобраз,муравьед,капибара,сурикат,бородавочник,шиншилла,богомол,сороконожка,головастик,каракатица,штангенциркуль,шпингалет,щеколда,штуковина,прибамбас,бандура,драндулет,колымага,развалюха,тарантас,самосвал,бетономешалка,газонокосилка,мухобойка,выбивалка,открывашка,прихватка,толкушка,тёрка,хлеборезка,яйцерезка,орехокол,лобзик,стамеска,рубанок,пассатижи,кусачки,плоскогубцы,монтировка,домкрат,лебёдка,прокрастинация,антресоль,перфекционизм,пофигизм,авось,блат,тусовка,спойлер,лайфхак,флешмоб,челлендж,подкаст,фейк,спам,мем,гололедица,подстаканник,подзатыльник,щелбан,подножка,чехарда,перекати-поле,шиворот,закоулок,подворотня,чулан,завалинка,сеновал,курятник,скворечня,лайк,репост,подписчик,геймер,квест,созвон,удалёнка,фриланс,коворкинг,стартап,выгорание,френдзона,эмодзи,стикер,гифка,скриншот,автозамена,капча,вайфай,блютус,пауэрбанк,умная колонка,робот-пылесос,электросамокат,каршеринг,доставка,маркетплейс,пункт выдачи,кэшбэк,промокод,чёрная пятница,подписка,раф,смузи,авокадо,шаурма,доширак,энергетик,барбершоп,татуировка,пирсинг,кроссовки,худи,селфи-палка,фотобудка,квиз,антикафе,настолка,косплей,аниме,дорама,сериал,сиквел,ремейк,кроссовер,трейлер,титры,плейлист,хештег,тренд,нейросеть,чат-бот,алгоритм,биткоин,криптовалюта,дрон,3D-принтер,электромобиль,автопилот,умные часы,шагомер,фитнес-браслет,планка,пилатес,детокс,веган,глютен,коуч,карта желаний,таро,айтишник,бариста,распаковка,киберспорт,джойстик,консоль,пасхалка,винтаж,секонд,экосумка,самокатчик,брекеты,виниры,фудкорт,тыквенный латте,круассан,панкейк,наггетсы,самовывоз,чаевые,рассрочка,бывший,первое свидание,девичник,гендер-пати,тамада,корпоратив,тимбилдинг,планёрка,собеседование,родительский чат,пакет с пакетами,маршрутка,вахтёр,кофемашина,когтеточка,корги,гироскутер,сап-борд,джетлаг,ручная кладь,шведский стол,турбулентность,металлоискатель,кальян,вейп,глинтвейн,текила,бирпонг,твистер,дженга,мафия,лунная походка,макарена,стендап,рэп-баттл,кольцевая лампа,папарацци,джедай,качок,беговая дорожка,хулахуп,моржевание,лазертаг,тарзанка,ботокс,попкорн,сладкая вата,селёдка под шубой,оливье,бенгальский огонь,жёлтая карточка,фальстарт,чирлидерша,пижамная вечеринка,беруши,храп").split(",");
+const KNOW = ("Леонардо Ди Каприо,Брэд Питт,Джонни Депп,Том Круз,Киану Ривз,Райан Гослинг,Марго Робби,Тимоти Шаламе,Зендея,Том Холланд,Роберт Дауни,Скарлетт Йоханссон,Анджелина Джоли,Дуэйн Джонсон,Джейсон Стэйтем,Уилл Смит,Джим Керри,Эмма Уотсон,Педро Паскаль,Киллиан Мёрфи,Хоакин Феникс,Том Харди,Райан Рейнольдс,Хью Джекман,Дженнифер Лоуренс,Энн Хэтэуэй,Сергей Бурунов,Юра Борисов,Александр Петров,Данила Козловский,Сергей Безруков,Иван Янковский,Павел Прилучный,Милош Бикович,Юлия Пересильд,Иван Охлобыстин,Дмитрий Нагиев,Эйфелева башня,Колизей,Стоунхендж,пирамида Хеопса,Тадж-Махал,Великая стена,статуя Свободы,Пизанская башня,Эрмитаж,Лувр,Мона Лиза,Чёрный квадрат,Байкал,Эверест,Сахара,Амазонка,Антарктида,Марианская впадина,Ниагарский водопад,Везувий,Атлантида,Титаник,северное сияние,чёрная дыра,Млечный Путь,Большой взрыв,Сатурн,Марс,МКС,спутник,Гагарин,Эйнштейн,Ньютон,Менделеев,Леонардо да Винчи,Шекспир,Пушкин,Моцарт,Бетховен,Ван Гог,Пикассо,Наполеон,Клеопатра,Чингисхан,Колумб,Пётр Первый,Тутанхамон,Архимед,Дарвин,Никола Тесла,Стив Джобс,Илон Маск,ДНК,гравитация,фотосинтез,эволюция,вакцина,рентген,радиация,землетрясение,мамонт,неандерталец,тираннозавр,Олимпиада,Нобелевская премия,Оскар,Средневековье,эпоха Возрождения,гладиатор,самурай,викинг,фараон,инквизиция,крестовый поход,Троянский конь,Вавилонская башня,Ноев ковчег,Красная площадь,Кремль,Большой театр,Транссиб,Третьяковка,балет,опера,симфония,ледниковый период,Шёлковый путь,порох,телеграф,паровой двигатель,пенициллин,клонирование,парниковый эффект,озоновая дыра,коралловый риф,Мёртвое море,Венеция,Помпеи,Мачу-Пикчу,сфинкс,Северный полюс,Гольфстрим,солнечное затмение,полярная ночь,шаровая молния,сталактит,янтарь,Красная книга,Кунсткамера,иероглифы,папирус,берестяная грамота").split(",");   // actors, places, people and things worth knowing
+const LEVELS = ["Лёгкие","Микс","Сложные"];
+// words too alike to sit in one hat: a one-word hint or a gesture would fit several of them
+const GROUP = {};
+"абракадабра,ахинея,белиберда,дребедень,околесица,чепуха,тарабарщина,несуразица,абсурд|бедлам,кавардак,кутерьма,неразбериха,суматоха,сумбур,тарарам,свистопляска,шурум-бурум,хаос|балбес,дуралей,лоботряс,оболтус,шалопай,недотёпа,простофиля,растяпа,увалень,лежебока,лентяй|драндулет,колымага,развалюха,тарантас,бандура|штуковина,прибамбас,финтифлюшка,закорючка,загогулина,кракозябра,каракули|тмутаракань,захолустье,кулички|блогер,инфлюенсер,тиктокер,стример,обзорщик,пранкер,стрим,летсплей,пранк,подписчик,подписка|хейтер,хейт,троллинг,буллинг,токсик|геймер,нуб,читер,лут,скин,ачивка,катка,лаги,пинг,лутбокс,спидран,киберспорт,имба,консоль,джойстик|хвастун,зазнайка,выпендрёж,флекс,щёголь|нытик,зануда,душнила,мямля|пройдоха,проныра,шарлатан,афера|дроп,лимитка,ресейл,мерч,коллаб|тусовка,тусовщик,движуха,рейв,афтепати,вписка|поезд,паровоз,электричка,трамвай|биткоин,криптовалюта,майнинг|умные часы,фитнес-браслет,шагомер|фобия,клаустрофобия,мания,паранойя|гололёд,гололедица|скворечник,скворечня|лобзик,стамеска,рубанок,пассатижи,кусачки,плоскогубцы,монтировка,домкрат,лебёдка,штангенциркуль,шпингалет,щеколда,циркуль|хлеборезка,яйцерезка,толкушка,тёрка,орехокол,открывашка,прихватка,выбивалка,мухобойка|пианино,рояль|чучело,пугало|самокат,электросамокат,самокатчик,гироскутер|пылесос,робот-пылесос,робот|селфи,селфи-палка|газон,газонокосилка|тыква,тыквенный латте|авось,авоська|оптимист,пессимист|телепатия,телепортация|боул,поке|сплит,рассрочка|фокусник,волшебник|сиквел,ремейк,кроссовер|слэй,сигма,пикми,масик,чиназес,скуф,альтушка,нормис|джун,тимлид,айтишник|корпоратив,тимбилдинг,планёрка|девичник,гендер-пати,пижамная вечеринка|оливье,селёдка под шубой,винегрет".split("|").forEach((g,i) => g.split(",").forEach(w => GROUP[w] = i));
+
+const ROUNDS = [
+  {name:"Словами", rule:"Объясняй как угодно, только без однокоренных слов и жестов."},
+  {name:"Одним словом", rule:"Одно слово-подсказка на каждую бумажку. Слова те же, все их уже слышали."},
+  {name:"Жестами", rule:"Только пантомима. Ни слова, ни звука."}
+];
+const MIN_P = 2, MAX_P = 8;   // players per team
+const KEY = "shlyapa-v1";
+const app = document.getElementById("app");
+let S, timerId = null, deadline = 0, audio = null;
+
+function fresh(){
+  return {screen:"home", x:freshX(),
+    teams:[{name:"Котелки",players:["","","",""],score:[0,0,0]},{name:"Цилиндры",players:["","","",""],score:[0,0,0]}],
+    cfg:{words:50,time:60,rounds:3,first:0,level:1,sound:1,steal:1},
+    all:[],used:[],hat:[],round:0,team:0,pIdx:[0,0],ord:[[],[]],log:[],cur:null,msLeft:0,paused:false,confirm:false,why:"",carry:0,bonus:0};
+}
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const tName = t => esc(S.teams[t].name.trim() || ("Команда " + (t+1)));
+const pName = (t,i) => esc(S.teams[t].players[i].trim() || ("Игрок " + (i+1)));
+const who = t => { const i = (S.ord[t] || [])[S.pIdx[t]]; return i >= 0 && i < S.teams[t].players.length ? i : S.pIdx[t] % S.teams[t].players.length; };   // whose turn it is in team t
+const total = t => S.teams[t].score.reduce((a,b)=>a+b,0);
+const tc = t => t ? "tb" : "ta";
+const save = () => { try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} };
+function rnd(n){   // a fair random integer below n, from the system generator when there is one
+  try{ const lim = Math.floor(4294967296/n)*n, b = new Uint32Array(1); do crypto.getRandomValues(b); while(b[0] >= lim); return b[0] % n; }
+  catch(e){ return Math.floor(Math.random()*n); }
+}
+function shuffle(a){ for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]];} return a; }
+const secs = ms => { const n = Math.ceil(ms/1000); return n + " " + plural(n,"секунда","секунды","секунд"); };
+const turnMs = (r = S.round) => Math.round(S.cfg.time * [1, .75, .5][r] / 5) * 5000;   // turns get shorter as the words get familiar
+const fx = document.getElementById("fx");
+function flash(kind){ fx.className = ""; void fx.offsetWidth; fx.className = kind; }
+function buzz(p){ try{ navigator.vibrate && navigator.vibrate(p); }catch(e){} }
+function plural(n,a,b,c){ const m=n%100, k=n%10; return (m>10&&m<20)?c : k===1?a : (k>=2&&k<=4)?b : c; }
+
+/* ---------- sound ---------- */
+let wl = null, sumAt = 0, drawAt = 0;
+let wlBusy = false;
+async function lockOn(){   // keeps the screen awake; the browser drops the lock whenever the page is hidden
+  if(wl || wlBusy) return; wlBusy = true;
+  try{ const l = await navigator.wakeLock?.request("screen"); if(l){ wl = l; l.addEventListener("release", () => { if(wl === l) wl = null; }); } }catch(e){}
+  wlBusy = false;
+}
+const HAT_PLAY = ["ready","count","turn","summary","round"];
+function lockOff(){ try{ wl?.release(); }catch(e){} wl = null; }
+let audioTries = 0;
+function unlockAudio(){   // runs on every tap: phones suspend the sound after a lock, a call or a switch of apps
+  if(S && !S.cfg.sound) return;
+  try{
+    const AC = window.AudioContext || window.webkitAudioContext; if(!AC) return;
+    if(audio && audio.state === "running"){ audioTries = 0; return; }
+    if(!audio || audio.state === "closed" || audioTries >= 1){   // a context that would not wake up is replaced
+      try{ audio && audio.state !== "closed" && audio.close(); }catch(e){}
+      audio = new AC(); audioTries = 0;
+    } else audioTries++;
+    if(audio.state !== "running"){ const r = audio.resume(); r && r.catch && r.catch(() => {}); }
+    const o = audio.createOscillator(), g = audio.createGain();   // a silent blip wakes the output up
+    g.gain.value = 0; o.connect(g); g.connect(audio.destination); o.start(); o.stop(audio.currentTime + .02);
+  }catch(e){}
+}
+document.addEventListener("touchend", unlockAudio, true);
+document.addEventListener("click", unlockAudio, true);
+document.addEventListener("visibilitychange", () => { if(!document.hidden && audio && audio.state !== "running" && audio.state !== "closed"){ try{ const r = audio.resume(); r && r.catch && r.catch(() => {}); }catch(e){} } });
+function tone(freq, dur, type, at, vol){   // one note, `at` seconds from now
+  if(!S.cfg.sound) return;
+  try{
+    if(!audio) audio = new (window.AudioContext||window.webkitAudioContext)();
+    if(audio.state !== "running"){ const r = audio.resume(); r && r.catch && r.catch(() => {}); }
+    const t = audio.currentTime + (at||0), o = audio.createOscillator(), g = audio.createGain();
+    o.frequency.value = freq; o.type = type || "triangle";
+    g.gain.setValueAtTime(vol || .3, t);
+    g.gain.exponentialRampToValueAtTime(.001, t + dur);
+    if(!audio.out){ audio.out = audio.createDynamicsCompressor(); audio.out.connect(audio.destination); }
+    o.connect(g); g.connect(audio.out); o.start(t); o.stop(t + dur);
+  }catch(e){}
+}
+const sfx = {
+  count: () => tone(523, .16, "square", 0, .1),                                             // 3, 2, 1
+  go:    () => { tone(784, .12); tone(1047, .35, "triangle", .1); },                        // turn starts
+  ok:    () => { tone(659, .09); tone(988, .18, "triangle", .07); },
+  ok3:   () => { tone(784, .09); tone(1175, .1, "triangle", .07); tone(1568, .22, "triangle", .14); },   // third in a row                        // guessed
+  skip:  () => { tone(330, .08, "sine"); tone(247, .14, "sine", .07); },                    // back to the hat
+  tick:  sec => { if(sec > 5) tone(880, .08, "square", 0, .22); else { tone(1175, .07, "square", 0, .3); tone(1175, .07, "square", .12, .3); } },   // last ten seconds
+  timeup:() => { tone(392, .2, "sawtooth", 0, .4); tone(311, .2, "sawtooth", .2, .4); tone(196, .9, "sawtooth", .4, .4); },
+  empty: () => [523, 659, 784].forEach((f,i) => tone(f, .16, "triangle", i*.09)),           // hat is empty
+  round: () => [392, 523, 659, 784].forEach((f,i) => tone(f, .2, "triangle", i*.1)),        // next round
+  win:   () => [523, 659, 784, 1047, 784, 1047].forEach((f,i) => tone(f, i === 5 ? .7 : .16, "triangle", i*.14)),
+  tap:   () => tone(440, .05, "sine", 0, .1)
+};
+
+/* ---------- game logic ---------- */
+function newGame(){
+  const taken = new Set();
+  const pick = (list, n) => {   // unused words first, one word per group of look-alikes; start the list over when it runs out
+    const pool = shuffle(list.filter(w => !S.used.includes(w)));
+    if(pool.length < n) S.used = S.used.filter(w => !list.includes(w));
+    const order = pool.concat(shuffle(list.filter(w => !pool.includes(w)))), out = [];
+    for(const w of order){
+      if(out.length >= n) break;
+      if(w in GROUP){ if(taken.has(GROUP[w])) continue; taken.add(GROUP[w]); }
+      out.push(w);
+    }
+    for(const w of order){ if(out.length >= n) break; if(!out.includes(w)) out.push(w); }
+    return out;
+  };
+  // easy: plain words only; mix: 35% plain, 30% odd and modern, 20% people and places, 15% hard; hard: 45% odd, 25% people and places, 30% hard
+  const n = S.cfg.words, lv = S.cfg.level, nFun = Math.round(n*[0,.3,.45][lv]), nKnow = Math.round(n*[0,.2,.25][lv]), nHard = [0, Math.round(n*.15), n - nFun - nKnow][lv];
+  S.all = shuffle(pick(FUN, nFun).concat(pick(KNOW, nKnow), pick(HARD, nHard), pick(WORDS, n - nFun - nKnow - nHard)));
+  S.used = S.used.concat(S.all);
+  S.hat = S.all.slice();
+  S.teams.forEach(t => t.score = [0,0,0]);
+  S.ord = S.teams.map(t => shuffle(t.players.map((p,i) => i)));   // who explains after whom: a new random order every game
+  S.pIdx = [0, 0];
+  S.round = 0; S.team = S.cfg.first; S.log = []; S.cur = null; S.carry = 0; S.bonus = 0;   // explainers keep rotating between games
+  S.screen = "ready";
+}
+function remaining(){ const done = S.log.filter(x=>x.ok).map(x=>x.w); return S.hat.filter(w => !done.includes(w)); }
+function draw(){
+  const pool = remaining();
+  if(!pool.length){ endTurn("Шляпа пуста"); return false; }
+  // a word skipped in this turn does not come back while there are words nobody has seen in it
+  const skipped = S.log.filter(x => !x.ok).map(x => x.w), fresh = pool.filter(w => !skipped.includes(w));
+  if(fresh.length) S.cur = fresh[rnd(fresh.length)];
+  else {   // only skipped words are left: go round them again, the one skipped longest ago first
+    const again = skipped.filter(w => pool.includes(w)), other = again.filter(w => w !== S.cur);
+    S.cur = (other.length ? other : again)[0];
+  }
+  drawAt = Date.now();
+  return true;
+}
+function mark(ok){
+  const i = S.log.findIndex(x => x.w === S.cur);
+  if(i < 0){ S.log.push({w:S.cur, ok}); return; }
+  const e = S.log[i]; e.ok = ok || e.ok;
+  if(!e.ok){ S.log.splice(i, 1); S.log.push(e); }   // skipped again: it goes to the back of the queue
+}
+let countId = null, streak = 0, lastMark = "";
+function startCount(){   // 3, 2, 1 before the word appears
+  clearInterval(countId);
+  S.screen = "count"; S.count = 3; render(); sfx.count(); lockOn();
+  countId = setInterval(() => {
+    S.count--;
+    if(S.count <= 0){ clearInterval(countId); countId = null; startTurn(); }
+    else { render(); sfx.count(); }
+  }, 900);
+}
+function startTurn(){
+  streak = 0; lastMark = ""; S.log = []; S.cur = null; S.msLeft = S.bonus || turnMs(); S.bonus = 0; S.paused = false; S.screen = "turn";
+  draw(); sfx.go(); run(); render();
+}
+function run(){
+  clearInterval(timerId); lockOn();
+  deadline = Date.now() + S.msLeft;
+  let lastSec = Math.ceil(S.msLeft/1000);
+  timerId = setInterval(() => {
+    S.msLeft = Math.max(0, deadline - Date.now());
+    const sec = Math.ceil(S.msLeft/1000);
+    if(sec !== lastSec){ lastSec = sec; if(sec <= 10 && sec > 0){ sfx.tick(sec); if(sec <= 5){ flash("last"); buzz(40); } } save(); }
+    if(S.msLeft <= 0){ mark(false); endTurn("Время вышло"); sfx.timeup(); buzz(600); flash("stop"); render(); setTimeout(() => { if(S.screen === "summary") render(); }, STOP_MS + 50); return; }
+    paintTimer();
+  }, 200);
+}
+const STOP_MS = 1200;   // how long the buzzer screen stays up
+function stopClock(){
+  if(timerId !== null) S.msLeft = Math.max(0, deadline - Date.now());
+  clearInterval(timerId); timerId = null;
+}
+function endTurn(why){
+  if(timerId !== null) S.msLeft = Math.max(0, deadline - Date.now());
+  clearInterval(timerId); timerId = null; sumAt = Date.now();
+  // hat emptied before the buzzer: the clock freezes and the same player keeps the leftover time
+  S.carry = why === "Шляпа пуста" ? S.msLeft : 0;
+  S.why = why; S.screen = "summary";
+}
+function applyTurn(){
+  const ok = S.log.filter(x=>x.ok).map(x=>x.w), stolen = S.log.filter(x=>!x.ok && x.steal && S.cfg.steal).map(x=>x.w);
+  S.teams[S.team].score[S.round] += ok.length;
+  S.teams[1-S.team].score[S.round] += stolen.length; ok.push(...stolen);   // the rivals guessed the word the clock ran out on
+  S.hat = S.hat.filter(w => !ok.includes(w));
+  S.log = []; S.cur = null;
+  const last = !S.hat.length && S.round >= S.cfg.rounds - 1;
+  S.bonus = !last && S.carry >= 1000 ? S.carry : 0; S.carry = 0;
+  if(!S.bonus){ S.pIdx[S.team] = (S.pIdx[S.team] + 1) % S.teams[S.team].players.length; S.team = 1 - S.team; }   // otherwise the same player goes on
+  if(S.hat.length) S.screen = "ready";
+  else if(!last){ S.round++; S.hat = S.all.slice(); S.screen = "round"; }
+  else S.screen = "final";
+}
+
+/* ---------- views ---------- */
+function bar(){
+  if(S.confirm) return `<div class="bar"><div class="ask">Выйти из игры?</div>
+    <button class="link" data-act="reset-yes">Выйти</button><button class="link" data-act="reset-no">Остаться</button></div>`;
+  return `<div class="bar">
+    ${[0,1].map(t=>`<div class="score ${tc(t)} ${S.team===t?"on":""}"><span>${tName(t)}</span><b>${total(t) + (S.screen==="turn" && S.team===t ? S.log.filter(x=>x.ok).length : 0)}</b></div>`).join("")}
+    <button class="x" data-act="reset" aria-label="Выйти из игры">${IC.x}</button>
+  </div>`;
+}
+function seg(k, vals, unit){
+  return `<div class="seg">${vals.map(v=>`<button data-act="cfg" data-k="${k}" data-v="${v}" aria-pressed="${S.cfg[k]===v}">${v}${unit||""}</button>`).join("")}</div>`;
+}
+const ic = d => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+const IC = {pause: ic("M9 5v14M15 5v14"), x: ic("M18 6 6 18M6 6l12 12"), back: ic("m12 19-7-7 7-7M19 12H5"), minus: ic("M5 12h14"), plus: ic("M5 12h14M12 5v14")};
+const tidy = t => /[.!?…]/.test(t.slice(0,-1)) ? t : t.replace(/\.$/, "");   // a one-sentence caption ends without a period
+function hat(w){   // the hat, upside down, with slips sticking out
+  return `<svg class="hat" viewBox="0 0 120 96" width="${w}" height="${w*.8}" aria-hidden="true">
+    <path d="M22 40h76l-8 44q-30 10-60 0z" fill="var(--text)"/>
+    <path d="M25.6 60h68.8l-1.8 10H27.4z" fill="var(--team-a)"/>
+    <ellipse cx="60" cy="40" rx="56" ry="9" fill="var(--text)"/>
+    <ellipse cx="60" cy="39.5" rx="42" ry="5.5" fill="var(--deep)"/>
+    <rect x="36" y="8" width="22" height="34" rx="2" transform="rotate(-14 47 25)" fill="var(--paper-2)"/>
+    <rect x="63" y="5" width="22" height="36" rx="2" transform="rotate(11 74 23)" fill="var(--team-b)"/>
+    <rect x="50" y="11" width="20" height="32" rx="2" transform="rotate(-2 60 27)" fill="var(--paper)"/>
+    <path d="M4 40A56 9 0 0 0 116 40L102 39.5A42 5.5 0 0 1 18 39.5Z" fill="var(--text)"/>
+  </svg>`;
+}
+function steps(){ return `<div class="eyebrow">Раунд ${S.round+1} из ${S.cfg.rounds} · ${ROUNDS[S.round].name}</div>`; }
+const V = {
+  setup: () => `
+    <header class="hero">
+      <div><button class="link" data-act="home">${IC.back}Все игры</button><div class="eyebrow">${(n => n + " " + plural(n,"игрок","игрока","игроков"))(S.teams[0].players.length + S.teams[1].players.length)} · 2 команды</div><h1 class="title">Шляпа</h1></div>
+      ${hat(84)}
+    </header>
+    <div class="col grow scroll">
+      ${[0,1].map(t=>`<div class="card ${tc(t)}">
+        <div class="tn"><span class="dot"></span><input class="tname" id="team-${t}" data-t="${t}" data-f="name" value="${esc(S.teams[t].name)}" maxlength="18" aria-label="Название команды ${t+1}">
+          <div class="stp" role="group" aria-label="Игроков в команде">
+            <button data-act="pl" data-t="${t}" data-d="-1" aria-label="Убрать игрока" ${S.teams[t].players.length<=MIN_P?"disabled":""}>${IC.minus}</button>
+            <b>${S.teams[t].players.length}</b>
+            <button data-act="pl" data-t="${t}" data-d="1" aria-label="Добавить игрока" ${S.teams[t].players.length>=MAX_P?"disabled":""}>${IC.plus}</button>
+          </div></div>
+        <div class="grid2">${S.teams[t].players.map((v,i)=>`<input id="p-${t}-${i}" data-t="${t}" data-i="${i}" value="${esc(v)}" placeholder="Игрок ${i+1}" maxlength="14" aria-label="Игрок ${i+1}">`).join("")}</div>
+      </div>`).join("")}
+      <div class="panel col" style="gap:var(--s2)">
+        <div class="opt"><span class="muted">Слова</span><div class="seg">${LEVELS.map((l,i)=>`<button class="lv" data-act="cfg" data-k="level" data-v="${i}" aria-pressed="${S.cfg.level===i}">${l}</button>`).join("")}</div></div>
+        <div class="opt"><span class="muted">Сколько</span>${seg("words",[30,50,80])}</div>
+        <div class="opt"><span class="muted">Таймер</span>${seg("time",[30,45,60,90]," с")}</div>
+        <div class="opt"><span class="muted">Раундов</span>${seg("rounds",[1,2,3])}</div>
+        <div class="opt"><span class="muted">Начинает</span><div class="seg">${[0,1].map(t=>`<button class="nm" data-act="cfg" data-k="first" data-v="${t}" aria-pressed="${S.cfg.first===t}">${tName(t)}</button>`).join("")}</div></div>
+        <div class="opt"><span class="muted">Перехват</span><div class="seg">${["Выкл","Вкл"].map((l,i)=>`<button data-act="cfg" data-k="steal" data-v="${i}" aria-pressed="${S.cfg.steal===i}">${l}</button>`).join("")}</div></div>
+        <div class="opt"><span class="muted">Звук</span><div class="seg">${["Выкл","Вкл"].map((l,i)=>`<button data-act="cfg" data-k="sound" data-v="${i}" aria-pressed="${S.cfg.sound===i}">${l}</button>`).join("")}</div></div>
+      </div>
+    </div>
+    <button class="btn primary big" data-act="start">Наполнить шляпу</button>`,
+
+  ready: () => { const t=S.team, r=ROUNDS[S.round]; return `
+    ${bar()}
+    <div class="col grow center ${tc(t)}">
+      ${steps()}
+      <div class="ticket">
+        <div class="muted">${S.bonus ? "Телефон остаётся у" : "Телефон берёт"}</div>
+        <h2 class="who" data-fit="">${pName(t,who(t))}</h2>
+        <div>${S.bonus ? "продолжает объяснять" : "объясняет"} команде <b>${tName(t)}</b></div>
+      </div>
+      <div class="rule"><b>${r.name}.</b> ${tidy(r.rule)}${S.round===0 && S.cfg.steal ? "<br>Слово, на котором вышло время, соперники могут перехватить: одна попытка." : ""}</div>
+      <div class="chips">
+        <span class="chip">В шляпе <b>${S.hat.length}</b> ${plural(S.hat.length,"слово","слова","слов")}</span>
+        <span class="chip ${S.bonus?"hot":""}">${S.bonus ? "Осталось" : "На ход"} <b>${secs(S.bonus || turnMs())}</b></span>
+      </div>
+    </div>
+    <button class="btn team big ${tc(t)}" data-act="go">${S.bonus ? "Продолжить" : "Начать"}</button>`; },
+
+  count: () => { const t=S.team; return `
+    ${bar()}
+    <div class="col grow center ${tc(t)}">
+      <div class="eyebrow">${pName(t,who(t))} · ${ROUNDS[S.round].name}</div>
+      <div class="countno">${S.count}</div>
+      <div class="muted">Приготовились</div>
+    </div>`; },
+
+  turn: () => { const t=S.team, len=(S.cur||"").length, fs = len<=8?56:len<=11?46:40, k=S.log.filter(x=>x.ok).length, lm=lastMark; lastMark=""; return `
+    ${bar()}
+    <div class="col ${tc(t)}" style="gap:var(--s2)">
+      <div class="clock"><div class="timer" id="timer"></div>${k ? `<div class="got ${lm==="ok"?"bump":""}" aria-label="Угадано за ход">+${k}</div>` : ""}</div>
+      <div class="track"><div id="track"></div></div>
+    </div>
+    ${S.paused
+      ? `<div class="slip"><div class="word" style="font-size:56px">Пауза</div><small>слово спрятано</small></div>
+         <button class="btn primary big" data-act="resume">Продолжить</button>`
+      : `<div class="slip ${lm ? "pop-"+lm : "pop"}"><div class="word" data-fit="${fs}">${esc(S.cur)}</div><small>в шляпе ещё ${remaining().length}</small></div>
+         <button class="btn team huge ${tc(t)}" data-act="ok">Угадали</button>
+         <div class="row"><button class="btn quiet" data-act="skip">Пропустить</button><button class="btn quiet icon" data-act="pause" aria-label="Пауза">${IC.pause}</button></div>`}`; },
+
+  summary: () => { const t=S.team, late = S.why==="Время вышло" && S.log.length ? S.log.length-1 : -1, e = S.log[late];
+    if(S.why==="Время вышло" && Date.now()-sumAt < STOP_MS) return `
+    ${bar()}
+    <div class="col grow center">
+      <div class="stopno">Стоп</div>
+      <div>Время вышло</div>
+      ${e && S.cfg.steal ? `<div class="muted">Соперники, одна попытка: перехватите слово</div>` : ""}
+    </div>`;
+    const rest = S.log.map((x,i)=>i===late ? "" : `<button class="item" data-act="toggle" data-i="${i}" aria-pressed="${x.ok}"><span>${esc(x.w)}</span><em>${x.ok?"угадано":"в шляпу"}</em></button>`).join("");
+    return `
+    ${bar()}
+    <div class="col" style="gap:var(--s1)"><div class="eyebrow">${tName(t)} · ${pName(t,who(t))}</div><h2 class="h-l">${S.why}</h2>
+    <div class="muted">${S.carry >= 1000 && S.round < S.cfg.rounds - 1 ? "Таймер замер, осталось " + secs(S.carry) + "<br>" : ""}Нажми на слово, если отметили неверно</div></div>
+    ${e ? `<div class="late"><div class="lw"><span>Не успели</span><b>${esc(e.w)}</b></div>
+      <div class="seg">${["В шляпу","Успели","Перехват"].slice(0, S.cfg.steal ? 3 : 2).map((l,v)=>`<button data-act="late" data-v="${v}" aria-pressed="${v === (e.ok ? 1 : e.steal ? 2 : 0)}">${l}</button>`).join("")}</div></div>` : ""}
+    <div class="list grow scroll">${rest || (e ? "" : `<div class="muted">Ни одного слова</div>`)}</div>
+    <button class="btn primary big ${Date.now()-sumAt<700?"guard":""}" data-act="apply" id="apply">${sumLabel()}</button>`; },
+
+  round: () => { const r=ROUNDS[S.round]; return `
+    ${bar()}
+    <div class="col grow center ${tc(S.team)}">
+      <div class="eyebrow">Шляпа пуста · все слова возвращаются</div>
+      <h2 class="roundno">Раунд ${S.round+1}<br><span>${r.name}</span></h2>
+      <div class="rule">${tidy(r.rule)}</div>
+      <div class="chips">${S.bonus ? `<span class="chip hot"><b>${pName(S.team,who(S.team))}</b> продолжает ход: осталось ${secs(S.bonus)}</span>` : ""}
+        ${turnMs() < turnMs(S.round-1) ? `<span class="chip">Ход теперь короче: <b>${secs(turnMs())}</b></span>` : ""}</div>
+    </div>
+    <button class="btn primary big" data-act="next">Дальше</button>`; },
+
+  final: () => { const a=total(0), b=total(1), w = a===b ? -1 : a>b ? 0 : 1; return `
+    <div class="col grow center ${w<0?"":tc(w)}">
+      ${hat(110)}
+      <div class="eyebrow">Игра окончена</div>
+      <h2 class="who" data-fit="">${w<0 ? "Ничья" : tName(w)}</h2>
+      <div class="muted">${w<0 ? "Счёт равный, шляпа никому не досталась" : "забирают шляпу со счётом " + Math.max(a,b) + " : " + Math.min(a,b)}</div>
+      <div class="panel"><table><tr><th>Команда</th>${ROUNDS.slice(0,S.cfg.rounds).map((r,i)=>`<th>Р${i+1}</th>`).join("")}<th>Итого</th></tr>
+      ${[0,1].map(t=>`<tr class="${tc(t)} ${w===t?"win":""}"><td><span class="dot"></span>${tName(t)}</td>${S.teams[t].score.slice(0,S.cfg.rounds).map(s=>`<td>${s}</td>`).join("")}<td class="tot">${total(t)}</td></tr>`).join("")}</table></div>
+    </div>
+    <button class="btn primary big" data-act="again">Ещё раз с новыми словами</button>
+    <button class="btn quiet" data-act="setup">Изменить команды</button>`; }
+};
+function sumLabel(){
+  const n = S.log.filter(x=>x.ok).length, st = S.log.some(x=>!x.ok && x.steal);
+  return "Записать " + n + " " + plural(n,"очко","очка","очков") + (st ? " и перехват" : "");
+}
+function paintTimer(){
+  const el = document.getElementById("timer"); if(!el) return;
+  const sec = Math.ceil(S.msLeft/1000);
+  el.textContent = Math.floor(sec/60) + ":" + String(sec%60).padStart(2,"0");
+  el.classList.toggle("low", sec <= 10);
+  document.getElementById("track").style.transform = "scaleX(" + Math.min(1, S.msLeft/turnMs()) + ")";
+}
+function fit(){   // shrink one-line names and words until they fit their box
+  document.querySelectorAll("[data-fit]").forEach(el => {
+    el.style.fontSize = el.dataset.fit ? el.dataset.fit + "px" : "";
+    let fs = parseFloat(getComputedStyle(el).fontSize);
+    while(el.scrollWidth > el.clientWidth && fs > 16){ fs -= 2; el.style.fontSize = fs + "px"; }
+  });
+}
+let shown = "";
+function render(){
+  app.innerHTML = V[S.screen]();
+  if(S.screen !== shown){ shown = S.screen; app.classList.remove("enter"); void app.offsetWidth; app.classList.add("enter"); }   // animate only a change of screen
+  else app.classList.remove("enter");
+  if(HAT_PLAY.includes(S.screen) || S.screen === "match-play" || S.screen === "match-res") lockOn(); else if(S.screen === "setup" || S.screen === "final") lockOff();
+  if(S.screen==="turn") paintTimer(); fit(); save();
+}
+try{ document.fonts.ready.then(fit); }catch(e){}
+window.addEventListener("resize", fit);
+
+/* ---------- other party games ---------- */
+const LOCS = "пляж,больница,школа,кинотеатр,супермаркет,аэропорт,поезд,ресторан,цирк,зоопарк,библиотека,стадион,банк,свадьба,баня,дача,музей,театр,парикмахерская,автосервис,фитнес-зал,полицейский участок,космическая станция,подводная лодка,пиратский корабль,казино,отель,ночной клуб,каток,аквапарк,стройка,ферма,университет,детский сад,почта,метро,рынок,кофейня,корпоратив,поход с палатками,горнолыжный курорт,съёмочная площадка".split(",");
+const PAIRS = "пляж/аквапарк|больница/поликлиника|школа/университет|кинотеатр/театр|супермаркет/рынок|аэропорт/вокзал|поезд/метро|ресторан/столовая|цирк/зоопарк|библиотека/книжный магазин|стадион/фитнес-зал|банк/почта|свадьба/юбилей|баня/спа-салон|дача/ферма|музей/картинная галерея|парикмахерская/салон красоты|автосервис/автомойка|полицейский участок/суд|космическая станция/подводная лодка|пиратский корабль/круизный лайнер|казино/ночной клуб|отель/хостел|каток/горнолыжный курорт|стройка/завод|детский сад/детская площадка|поход с палатками/пикник|съёмочная площадка/телестудия|самолёт/автобус|бассейн/сауна|общежитие/коммуналка|концерт/караоке-бар|пиццерия/суши-бар|тюрьма/казарма|кладбище/заброшенный дом|зоомагазин/ветклиника|аптека/стоматология|лифт/подъезд|такси/маршрутка|детский утренник/день рождения|экзамен/собеседование|кофейня/кондитерская|корпоратив/выпускной|планетарий/обсерватория|ботанический сад/лес|пожарная часть/скорая помощь|монастырь/замок|шахта/пещера".split("|");   // look-alike places for a spy who does not know he is one
+const PERS = "Баба-яга,Дед Мороз,Снегурочка,Колобок,Кощей Бессмертный,Змей Горыныч,Золушка,Красная Шапочка,русалка,Иван-царевич,Царевна-лягушка,Золотая рыбка,Серый волк,Кот в сапогах,Спящая красавица,Снежная королева,Дюймовочка,Аладдин,джинн,Робин Гуд,Шерлок Холмс,Дракула,пират,вампир,зомби,ведьма,фея,эльф,гном,великан,рыцарь,принцесса,король,шут,ниндзя,самурай,ковбой,викинг,гладиатор,фараон,мумия,инопланетянин,робот,супергерой,призрак,оборотень,снеговик,леший,домовой,водяной,Соловей-разбойник,Илья Муромец,Емеля,Жар-птица,Конёк-горбунок,Пиноккио,Геракл,Зевс,Медуза Горгона,Купидон,зубная фея".split(",");
+const PROF = "врач,учитель,повар,пожарный,полицейский,пилот,стюардесса,таксист,программист,блогер,диджей,бармен,официант,парикмахер,стоматолог,хирург,ветеринар,фермер,рыбак,шахтёр,строитель,сантехник,электрик,почтальон,курьер,кассир,охранник,судья,адвокат,журналист,фотограф,художник,скульптор,актёр,клоун,фокусник,дирижёр,балерина,певец,футболист,боксёр,тренер,космонавт,водолаз,археолог,библиотекарь,экскурсовод,переводчик,дворник,няня,массажист,тату-мастер,дрессировщик,каскадёр,спасатель,ювелир,пекарь,дальнобойщик,машинист".split(",");
+const ANIM = "кот,собака,корова,лошадь,свинья,овца,коза,петух,курица,утка,гусь,кролик,хомяк,попугай,слон,жираф,зебра,лев,тигр,медведь,волк,лиса,заяц,ёж,белка,бобёр,олень,лось,кабан,обезьяна,горилла,кенгуру,коала,панда,пингвин,страус,фламинго,сова,орёл,дятел,аист,крокодил,черепаха,змея,ящерица,лягушка,акула,дельфин,кит,осьминог,медуза,краб,пчела,комар,муравей,бабочка,паук,улитка,верблюд,носорог,бегемот,морж,тюлень,летучая мышь,хамелеон,ленивец,скунс,павлин".split(",");
+const WHO_CATS = [{name:"Всё", list:PERS.concat(PROF, ANIM)}, {name:"Герои", list:PERS}, {name:"Профессии", list:PROF}, {name:"Звери", list:ANIM}];
+const TRUTH = `Какая твоя самая нелепая покупка?|Что ты делал(а) втайне от родителей в детстве?|Самое неловкое сообщение, которое ты отправил(а) не тому человеку?|Кому из присутствующих ты бы доверил(а) свой телефон на день?|Какая у тебя самая странная привычка?|Чего ты боишься, хотя это глупо?|Какую песню ты слушаешь, но стесняешься в этом признаться?|Самая большая ложь, которую ты сказал(а) учителю или начальнику?|Что последнее ты искал(а) в интернете?|Какой твой самый провальный кулинарный эксперимент?|О каком поступке ты жалеешь до сих пор?|Кто из присутствующих лучше всех одевается?|Какое прозвище у тебя было в школе?|Самый странный сон, который ты помнишь?|На что ты потратил(а) бы миллион за один день?|Какой фильм ты пересматривал(а) больше всего раз?|Что ты делаешь, когда никто не видит?|Самая неловкая ситуация на свидании?|Какую суперспособность ты бы выбрал(а) и зачем?|Что ты притворяешься, что любишь, хотя на самом деле нет?|Когда ты в последний раз плакал(а) и почему?|Какой твой самый бесполезный талант?|Кто из знаменитостей был твоей первой любовью?|Что самое детское ты делаешь до сих пор?|Какое правило ты нарушаешь регулярно?|Самый странный подарок, который ты получал(а)?|Что тебя бесит в людях больше всего?|С кем из присутствующих ты бы поменялся(ась) жизнью на день?|Какой самый глупый спор ты проиграл(а)?|Что ты до сих пор не умеешь, хотя все умеют?|Какой твой самый неудачный образ или причёска?|За что тебе было стыдно перед незнакомцами?|Что ты соврал(а) сегодня?|Какая твоя любимая еда, которую другие считают гадостью?|Чем ты гордишься, но редко рассказываешь?|Какой комплимент ты запомнил(а) навсегда?|Что бы ты изменил(а) в себе, если бы мог(ла)?|С кем из присутствующих ты бы пошёл(ла) в поход на неделю?|Какая твоя самая безумная мечта?|Какой твой поступок родители до сих пор припоминают?`.split("|");
+const DARE = `Изобрази любое животное, пока остальные не угадают.|Говори с акцентом до своего следующего хода.|Спой припев песни, которую выберут остальные.|Станцуй без музыки 20 секунд.|Сделай комплимент каждому в комнате.|Расскажи анекдот. Никто не засмеялся — расскажи ещё один.|Покажи последнее фото в своей галерее.|Изобрази игрока слева так, чтобы все узнали.|Говори только вопросами до своего следующего хода.|Сделай 10 приседаний, считая вслух на иностранном языке.|Продай компании любой предмет в комнате за 30 секунд.|Произнеси тост в честь игрока справа.|Простой на одной ноге до конца следующего хода.|Расскажи, что произошло за вечер, голосом диктора новостей.|Придумай каждому в комнате прозвище.|Покажи свой лучший танцевальный приём.|Прочитай последнее полученное сообщение драматическим голосом.|Изобрази, как ты просыпаешься в понедельник.|Сделай селфи с самым смешным лицом и покажи всем.|Говори шёпотом до своего следующего хода.|Расскажи стишок из детства с выражением.|Изобрази работу любого бытового прибора.|Признайся в любви ближайшему предмету мебели.|Пройдись по комнате как модель на показе.|Назови пять стран за десять секунд. Не успел(а) — десять прыжков.|Изобрази известную картину или памятник.|Обними каждого, кто сидит рядом.|Скажи любую скороговорку три раза подряд без ошибок.|Сыграй соло на воображаемой гитаре, 15 секунд.|Расскажи о своём дне голосом спортивного комментатора.|Изобрази смайлик, который назовут остальные.|Поменяйся местами с игроком, которого выберет компания.|Смейся злодейским смехом 10 секунд.|Придумай рекламу воды из-под крана.|Покажи без слов свой любимый фильм.|Дай интервью как знаменитость: остальные задают три вопроса.|Сосчитай от 20 до 1 как можно быстрее.|Изобрази робота, который учится танцевать.|Скажи каждому игроку, на какого сказочного героя он похож.|Изобрази, как ты пытаешься незаметно уйти с вечеринки.`.split("|");
+const MOST = `проспит важную встречу|забудет, зачем пришёл в комнату|станет знаменитым|выживет на необитаемом острове|потеряется в собственном городе|заплачет над мультфильмом|уедет жить в другую страну|съест чужую еду из холодильника|выиграет в лотерею и никому не скажет|заведёт десять кошек|опоздает на собственную свадьбу|начнёт танцевать первым|случайно выдаст секрет|купит ненужную вещь на распродаже|заблудится с навигатором|станет миллионером|напишет книгу|уснёт в кино|забудет чей-то день рождения|будет спорить до последнего|засмеётся в неподходящий момент|заведёт блог про еду|пробежит марафон|попадёт в новости|будет искать телефон, держа его в руке|ответит на сообщение через неделю|съест целую пиццу в одиночку|станет президентом|пойдёт в поход и забудет палатку|подружится с незнакомцем в очереди|сорвётся в путешествие завтра же|посмотрит сериал за одну ночь|разговаривает с животными|перепутает имена на первом свидании|придумает гениальный стартап|поёт в душе на весь дом|отправит сообщение не в тот чат|выучит новый язык за год|испугается собственного отражения|принесёт еду на любую встречу|устроит вечеринку без повода|заплатит за всех в кафе|переедет в деревню|станет героем мема|забудет выключить утюг|выиграет в «Шляпу»|начнёт новую жизнь с понедельника|расплачется от счастья|даст лучший совет|уснёт первым на этой вечеринке`.split("|");
+const MATCH_Q = "Фрукт|Овощ|Ягода|Суп|Напиток|Сладость|Начинка для пиццы|Начинка для блинов|Блюдо из картошки|Новогоднее блюдо|Завтрак|Фастфуд|Вкус мороженого|Специя|Соус|Гарнир|Что кладут в чай|Что лежит в каждом холодильнике|Домашнее животное|Дикое животное|Птица|Рыба|Насекомое|Дерево|Цветок|Порода собак|Имя для кота|Кличка для собаки|Женское имя|Мужское имя|Цвет|Число от 1 до 10|Месяц|День недели|Время года|Планета|Столица|Город России|Страна для отпуска|Река|Достопримечательность|Иностранный язык|Валюта|Марка машины|Транспорт|Вид спорта|Зимняя забава|Летняя забава|Настольная игра|Компьютерная игра|Танец|Музыкальный инструмент|Жанр музыки|Песня для караоке|Русский писатель|Сказка|Сказочный злодей|Герой мультфильма|Мультфильм из детства|Супергерой|Суперспособность|Волшебный предмет|Фильм, который смотрят в Новый год|Фильм про любовь|Фильм ужасов|Сериал|Актёр|Певица|Школьный предмет|Профессия|Профессия мечты в детстве|Кто работает ночью|Праздник|Знак зодиака|Драгоценный камень|Часть тела|Предмет на кухне|Мебель|Зимняя одежда|Обувь|Что лежит в кармане|Что есть в каждой сумке|Что берут на пляж|Что берут в поход|Что забывают дома|Что покупают в аптеке|Что есть в каждой ванной|Инструмент в гараже|Что растёт на грядке|Что летает|Что бывает круглым|Что бывает красным|Что бывает холодным|Что бывает липким|Что бывает громким|Что вкусно пахнет|Что ужасно пахнет|Чего боятся дети|Чего боятся взрослые|Чем занимаются на даче|Чем заняться в дождь|Что делают утром первым делом|Что делают на свадьбе|Что дарят на день рождения|Что просят у Деда Мороза|Лучший подарок маме|За что поднимают тост|Причина опоздания|Причина не пойти на работу|Что бесит в транспорте|Самое скучное занятие|Вредная привычка|Приложение в телефоне|Что стоит на рабочем столе|Что есть у пирата|Что есть у врача|Оружие рыцаря|Чем пахнет Новый год|Что страшно потерять|Что всегда заканчивается не вовремя|Что ищут по всей квартире|Что откладывают на потом".split("|");
+const GAMES = [
+  {id:"setup",     name:"Шляпа",               about:"Объясни команде как можно больше слов за минуту.",                 who:"от 4 игроков · 2 команды"},
+  {id:"spy-setup", name:"Шпион",               about:"У всех одно место, у шпиона — похожее. И он об этом не знает.",                    who:"3–12 игроков"},
+  {id:"who-setup", name:"Кто я?",              about:"Телефон ко лбу: угадай слово на экране по подсказкам друзей.",     who:"от 2 игроков"},
+  {id:"croc",      name:"Крокодил",            about:"Покажи слово жестами, без единого звука.",                         who:"от 3 игроков"},
+  {id:"tod",       name:"Правда или действие", about:"Честный ответ или смешное задание.",                               who:"от 3 игроков"},
+  {id:"most",      name:"Кто из нас?",         about:"На счёт три все показывают на того, кто скорее всего…",            who:"от 3 игроков"},
+  {id:"match-setup", name:"Совпадение",        about:"На счёт три двое говорят первое, что пришло в голову. Совпало — очко.", who:"2–12 игроков · парами"}
+];
+function freshX(){
+  return {spy:{n:6,spies:1,min:8,blind:1,loc2:"",usedP:[],i:0,show:false,loc:"",who:[],end:0,first:0,over:false,ask:false,used:[]},
+          who:{time:60,cat:0,cur:"",count:3,end:0,log:[],used:[]},
+          croc:{cur:"",show:false,n:0,used:[]},
+          tod:{kind:"",cur:"",used:[]},
+          most:{cur:"",used:[]},
+          match:{n:4,names:Array(12).fill(""),per:5,k:2,plan:[],score:[],pi:0,qi:0,cur:"",phase:"read",count:3,used:[]}};
+}
+function nextFrom(list, used){   // a random item not shown yet; the list starts over when it runs out
+  let pool = list.filter(w => !used.includes(w));
+  if(!pool.length){ used.length = 0; pool = list; }
+  const w = pool[rnd(pool.length)]; used.push(w); return w;
+}
+const mmss = ms => { const s = Math.max(0, Math.ceil(ms/1000)); return Math.floor(s/60) + ":" + String(s%60).padStart(2,"0"); };
+const head = title => `<div class="bar"><button class="x" data-act="home" aria-label="Все игры">${IC.back}</button><div class="gname">${title}</div></div>`;
+const xseg = (g, k, vals, label) => `<div class="seg">${vals.map((v,i)=>`<button data-act="xset" data-g="${g}" data-k="${k}" data-v="${v}" aria-pressed="${S.x[g][k]===v}">${label ? label(v,i) : v}</button>`).join("")}</div>`;
+function crocWord(){ const c = S.x.croc, hard = [false, rnd(2) === 1, true][S.cfg.level]; c.cur = nextFrom(hard ? (rnd(2) ? FUN : HARD) : WORDS, c.used); c.show = false; }
+function spyDeal(){
+  const s = S.x.spy;
+  if(s.blind){ const pr = nextFrom(PAIRS, s.usedP).split("/"), k = rnd(2); s.loc = pr[k]; s.loc2 = pr[1-k]; }   // either place of a pair can be the real one
+  else { s.loc = nextFrom(LOCS, s.used); s.loc2 = ""; }
+  s.who = shuffle([...Array(s.n).keys()]).slice(0, Math.min(s.spies, s.n - 2)).sort((a,b)=>a-b);
+  s.i = 0; s.show = false; s.over = false; s.ask = false; S.screen = "spy-pass";
+}
+let xCountId = null, mCountId = null;
+const mName = i => esc((S.x.match.names[i] || "").trim() || ("Игрок " + (i+1)));
+const mRounds = (n, k) => Math.min(k, n % 2 ? n : n - 1);   // how many times the pairs can change before they repeat
+const mPairs = (n, k) => mRounds(n, k) * Math.floor(n / 2);
+function matchPlan(n, k){   // round-robin: in each round everybody plays once (with an odd number one player rests), pairs never repeat
+  const ids = shuffle([...Array(n).keys()]), out = [];
+  if(n % 2) ids.push(-1);
+  for(let r = 0; r < mRounds(n, k); r++){
+    const round = [];
+    for(let i = 0; i < ids.length/2; i++){ const a = ids[i], b = ids[ids.length-1-i]; if(a >= 0 && b >= 0) round.push(rnd(2) ? [a,b] : [b,a]); }
+    out.push(...shuffle(round));
+    ids.splice(1, 0, ids.pop());
+  }
+  return out;
+}
+function matchStop(){ clearInterval(mCountId); mCountId = null; if(S.x.match.phase === "count") S.x.match.phase = "read"; }
+function matchDeal(){
+  const m = S.x.match; matchStop();
+  m.plan = matchPlan(m.n, m.k); m.score = m.plan.map(() => 0); m.pi = 0; m.qi = 0; m.phase = "read";
+  m.cur = nextFrom(MATCH_Q, m.used); S.screen = "match-play";
+}
+function matchCount(){   // 3, 2, 1, and both speak at once
+  const m = S.x.match; if(m.phase !== "read" || Date.now() - drawAt < 500) return;   // a double tap on the verdict must not start the next count
+  clearInterval(mCountId); m.phase = "count"; m.count = 3; sfx.count();
+  mCountId = setInterval(() => {
+    if(S.screen !== "match-play"){ matchStop(); return; }
+    m.count--;
+    if(m.count > 0){ sfx.count(); render(); return; }
+    clearInterval(mCountId); mCountId = null; m.phase = "say"; drawAt = Date.now(); sfx.go(); buzz(60); render();
+  }, 800);
+}
+function matchMark(ok){
+  const m = S.x.match; if(m.phase !== "say" || Date.now() - drawAt < 500) return false;   // nobody has spoken yet half a second in
+  if(ok){ m.score[m.pi]++; flash("ok"); buzz(30); sfx.ok3(); } else { flash("skip"); sfx.skip(); }
+  m.qi++; m.phase = "read"; drawAt = Date.now();
+  if(m.qi >= m.per){ S.screen = m.pi >= m.plan.length - 1 ? "match-end" : "match-res"; if(S.screen === "match-end"){ lockOff(); sfx.win(); } }
+  else m.cur = nextFrom(MATCH_Q, m.used);
+  return true;
+}
+const matchVerdict = (k, n) => k === n ? "Одна голова на двоих" : k/n >= .6 ? "Почти телепатия" : k/n >= .3 ? "Иногда на одной волне" : k ? "Совпали случайно" : "Вы точно знакомы?";
+function whoStart(){   // 3, 2, 1, then the clock starts
+  const w = S.x.who; clearInterval(xCountId);
+  w.count = 3; w.log = []; S.screen = "who-count"; render(); sfx.count(); lockOn();
+  xCountId = setInterval(() => {
+    w.count--;
+    if(w.count > 0){ render(); sfx.count(); return; }
+    clearInterval(xCountId); xCountId = null;
+    w.cur = nextFrom(WHO_CATS[w.cat].list, w.used); w.end = Date.now() + w.time*1000; drawAt = Date.now();
+    S.screen = "who-play"; sfx.go(); render();
+  }, 900);
+}
+let xLast = -1;
+setInterval(() => {   // one clock for the timed party games
+  if(!S) return;
+  if(S.screen === "spy-talk" && !S.x.spy.over){
+    const left = S.x.spy.end - Date.now(), el = document.getElementById("xtimer"), sec = Math.ceil(left/1000);
+    if(el){ el.textContent = mmss(left); el.classList.toggle("low", sec <= 10); }
+    if(sec !== xLast){ xLast = sec; if(sec <= 5 && sec > 0) sfx.tick(sec); }
+    if(left <= 0){ S.x.spy.over = true; sfx.timeup(); lockOff(); render(); }
+  } else if(S.screen === "who-play"){
+    const left = S.x.who.end - Date.now(), el = document.getElementById("xtimer"), sec = Math.ceil(left/1000);
+    if(el){ el.textContent = mmss(left); el.classList.toggle("low", sec <= 10); }
+    if(sec !== xLast){ xLast = sec; if(sec <= 5 && sec > 0) sfx.tick(sec); }
+    if(left <= 0){ S.x.who.log.push({w:S.x.who.cur, ok:false}); S.screen = "who-end"; sfx.timeup(); lockOff(); try{navigator.vibrate&&navigator.vibrate(400);}catch(e){} render(); }
+  }
+}, 250);
+
+Object.assign(V, {
+  "match-setup": () => { const m = S.x.match, P = mPairs(m.n, m.k), mins = Math.max(1, Math.round(P * m.per * 15 / 60)); return `
+    ${head("Совпадение")}
+    <div class="col grow scroll">
+      <div class="rule">Играют по двое. Телефон показывает тему, на счёт три оба вслух называют первое, что пришло в голову. Сказали одно и то же — очко паре. Потом пары меняются. Побеждает самая дружная пара.</div>
+      <div class="card">
+        <div class="tn"><b style="flex:1">Игроки</b><div class="stp" role="group" aria-label="Сколько игроков">
+          <button data-act="match-n" data-d="-1" aria-label="Меньше игроков" ${m.n<=2?"disabled":""}>${IC.minus}</button><b>${m.n}</b>
+          <button data-act="match-n" data-d="1" aria-label="Больше игроков" ${m.n>=12?"disabled":""}>${IC.plus}</button></div></div>
+        <div class="grid2">${[...Array(m.n).keys()].map(i=>`<input id="mn-${i}" data-mn="${i}" value="${esc(m.names[i] || "")}" placeholder="Игрок ${i+1}" maxlength="14" aria-label="Игрок ${i+1}">`).join("")}</div>
+      </div>
+      <div class="panel col" style="gap:var(--s2)">
+        <div class="opt"><span class="muted">Тем паре</span>${xseg("match","per",[3,5,7])}</div>
+        ${m.n > 2 ? `<div class="opt"><span class="muted">Смен пар</span>${xseg("match","k",[1,2,3])}</div>` : ""}
+      </div>
+      <div class="chips"><span class="chip">${m.n % 2 && m.n > 2 ? "В каждом круге один отдыхает · " : ""}Пар <b>${P}</b></span><span class="chip">Тем <b>${P * m.per}</b></span><span class="chip">Около <b>${mins} мин</b></span></div>
+    </div>
+    <button class="btn primary big" data-act="match-deal">Разбить на пары</button>`; },
+
+  "match-play": () => { const m = S.x.match, pr = m.plan[m.pi] || [0,1], t = tc(m.pi % 2); return `
+    ${head("Совпадение")}
+    <div class="col ${t}" style="gap:var(--s1);text-align:center">
+      <div class="eyebrow">Пара ${m.pi+1} из ${m.plan.length} · тема ${m.qi+1} из ${m.per}${m.score[m.pi] ? " · совпало " + m.score[m.pi] : ""}</div>
+      <h2 class="h-l" data-fit="">${mName(pr[0])} и ${mName(pr[1])}</h2>
+    </div>
+    ${m.phase === "count"
+      ? `<div class="col grow center ${t}"><div class="countno">${m.count}</div><div class="muted">не говорите раньше времени</div></div>`
+      : `<div class="slip ${m.phase === "read" ? "pop" : ""} ${t}"><small>${m.phase === "say" ? "говорите" : "назовите одно и то же"}</small><div class="cardtext" style="font-size:32px">${esc(m.cur)}</div><small>${m.phase === "say" ? "однокоренные слова считаются" : "молча придумайте по одному слову"}</small></div>`}
+    ${m.phase === "read"
+      ? `<button class="btn team huge ${t}" data-act="match-count">Раз, два, три</button>
+         <button class="btn quiet" data-act="match-skip">Другая тема</button>`
+      : m.phase === "say"
+      ? `<button class="btn team huge ${t}" data-act="match-yes">Совпало</button>
+         <div class="row"><button class="btn quiet" data-act="match-no">Не совпало</button><button class="btn quiet" data-act="match-redo">Переиграть</button></div>`
+      : ""}`; },
+
+  "match-res": () => { const m = S.x.match, pr = m.plan[m.pi], nx = m.plan[m.pi+1], k = m.score[m.pi]; return `
+    ${head("Совпадение")}
+    <div class="col grow center ${tc(m.pi % 2)}">
+      <div class="eyebrow">${mName(pr[0])} и ${mName(pr[1])}</div>
+      <h2 class="roundno">${k} из ${m.per}<br><span>${matchVerdict(k, m.per)}</span></h2>
+      <div class="ticket ${tc((m.pi+1) % 2)}"><div class="muted">Дальше играют</div><h2 class="h-l" data-fit="">${mName(nx[0])} и ${mName(nx[1])}</h2><div class="muted">пара ${m.pi+2} из ${m.plan.length}</div></div>
+    </div>
+    <button class="btn primary big" data-act="match-next">Дальше</button>`; },
+
+  "match-end": () => { const m = S.x.match, rows = m.plan.map((pr,i)=>({pr, k:m.score[i] || 0})).sort((a,b)=>b.k-a.k), top = rows.length ? rows[0].k : 0, win = rows.filter(r=>r.k===top); return `
+    ${head("Совпадение")}
+    <div class="col" style="gap:var(--s1)">
+      <div class="eyebrow">${!top ? "Игра окончена" : win.length > 1 ? "Самые дружные пары: " + win.length : "Самая дружная пара"}</div>
+      <h2 class="h-l" ${top && win.length === 1 ? 'data-fit=""' : ""}>${!top ? "Никто ни разу не совпал" : win.length === 1 ? mName(win[0].pr[0]) + " и " + mName(win[0].pr[1]) : "Ничья: по " + top + " из " + m.per}</h2>
+      <div class="muted">${!top ? "Зато никто не подглядывал" : matchVerdict(top, m.per)}</div>
+    </div>
+    <div class="list grow scroll">${rows.map(r=>`<div class="item" aria-pressed="${top > 0 && r.k===top}"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${mName(r.pr[0])} и ${mName(r.pr[1])}</span><em>${r.k} из ${m.per}</em></div>`).join("")}</div>
+    <button class="btn primary big" data-act="match-deal">Ещё раз, новые пары</button>
+    <button class="btn quiet" data-act="match-back">Изменить игроков</button>`; },
+
+  home: () => `
+    <header class="hero">
+      <div><div class="eyebrow">7 игр для компании</div><h1 class="title">Шляпа</h1></div>
+      ${hat(84)}
+    </header>
+    <div class="col grow scroll">
+      ${GAMES.map((g,i)=>`<button class="game ${tc(i%2)}" data-act="open" data-g="${g.id}"><b>${g.name}</b><span>${g.about.replace(/\.$/, "")}</span><em>${g.who}</em></button>`).join("")}
+      <div class="panel"><div class="opt"><span class="muted">Звук</span><div class="seg">${["Выкл","Вкл"].map((l,i)=>`<button data-act="cfg" data-k="sound" data-v="${i}" aria-pressed="${S.cfg.sound===i}">${l}</button>`).join("")}</div></div></div>
+    </div>`,
+
+  "spy-setup": () => { const s = S.x.spy; return `
+    ${head("Шпион")}
+    <div class="col grow scroll">
+      <div class="rule">${s.blind
+        ? "Каждый по очереди тайно смотрит своё место. У всех оно одно, а у шпиона — похожее, но другое, и он сам об этом не знает. Задавайте друг другу вопросы о месте и ищите того, чьи ответы не сходятся. Догадался, что шпион — ты? Не выдавай себя и попробуй назвать настоящее место."
+        : "Каждый по очереди тайно смотрит свою роль. Все, кроме шпиона, видят одно и то же место. Задавайте друг другу вопросы о нём: шпион пытается понять, где вы, а вы — вычислить шпиона."}</div>
+      <div class="panel col" style="gap:var(--s2)">
+        <div class="opt"><span class="muted">Игроков</span><div class="stp" style="justify-self:start">
+          <button data-act="spy-n" data-d="-1" aria-label="Меньше игроков" ${s.n<=3?"disabled":""}>${IC.minus}</button><b>${s.n}</b>
+          <button data-act="spy-n" data-d="1" aria-label="Больше игроков" ${s.n>=12?"disabled":""}>${IC.plus}</button></div></div>
+        <div class="opt"><span class="muted">Шпион</span>${xseg("spy","blind",[1,0], v => v ? "Не знает" : "Знает")}</div>
+        <div class="opt"><span class="muted">Шпионов</span>${xseg("spy","spies",[1,2])}</div>
+        <div class="opt"><span class="muted">Время</span>${xseg("spy","min",[5,8,10], v => v + " мин")}</div>
+      </div>
+    </div>
+    <button class="btn primary big" data-act="spy-deal">Раздать роли</button>`; },
+
+  "spy-pass": () => { const s = S.x.spy, isSpy = s.who.includes(s.i), spy = isSpy && !s.loc2, last = s.i === s.n - 1; return `
+    ${head("Шпион")}
+    ${s.show
+      ? `<div class="slip"><small>${spy ? "твоя роль" : "вы находитесь здесь"}</small><div class="word" data-fit="${spy ? 64 : 52}">${spy ? "Ты шпион" : esc(isSpy ? s.loc2 : s.loc)}</div><small>${spy ? "выясни, где все, и не выдай себя" : "не называй место вслух"}</small></div>
+         <button class="btn primary big" data-act="spy-next">${last ? "Все посмотрели, начать" : "Спрятать и передать"}</button>`
+      : `<div class="col grow center ${tc(s.i%2)}">
+           <div class="ticket"><div class="muted">Телефон берёт</div><h2 class="who" data-fit="">Игрок ${s.i+1} из ${s.n}</h2><div class="muted">Никому не показывай экран</div></div>
+         </div>
+         <button class="btn team big ${tc(s.i%2)}" data-act="spy-show">${s.loc2 ? "Показать место" : "Показать роль"}</button>`}`; },
+
+  "spy-talk": () => { const s = S.x.spy; return `
+    ${head("Шпион")}
+    <div class="col grow center ta">
+      <div class="eyebrow">${s.over ? "Время вышло" : "Обсуждение"}</div>
+      <div class="timer ${s.over ? "low" : ""}" id="xtimer">${mmss(s.end - Date.now())}</div>
+      <div class="rule">${s.over ? "Голосуйте: на счёт три каждый показывает на того, кого считает шпионом." : `Первым спрашивает <b>Игрок ${s.first+1}</b>. Кто ответил, тот задаёт следующий вопрос. ${s.loc2 ? "У шпиона место похожее, но другое. Понял, что это ты? Назови настоящее место: угадал — победил." : "Шпион может в любой момент назвать место: угадал — победил."}`}</div>
+      <div class="chips"><span class="chip">Игроков <b>${s.n}</b></span><span class="chip">Шпионов <b>${s.who.length}</b></span></div>
+    </div>
+    ${s.ask
+      ? `<button class="btn team big ta" data-act="spy-reveal">Точно раскрыть</button><button class="btn quiet" data-act="spy-ask">Ещё нет</button>`
+      : `<button class="btn primary big" data-act="spy-ask">Раскрыть шпиона</button>`}`; },
+
+  "spy-end": () => { const s = S.x.spy; return `
+    ${head("Шпион")}
+    <div class="col grow center ta">
+      <div class="eyebrow">${s.who.length > 1 ? "Шпионы" : "Шпион"}</div>
+      <h2 class="who" data-fit="">${s.who.map(i => "Игрок " + (i+1)).join(" и ")}</h2>
+      ${s.loc2
+        ? `<div class="panel col" style="gap:0;padding:var(--s2) var(--s4);text-align:left">
+             <div style="padding:var(--s2) 0"><div class="eyebrow">Все были здесь</div><b style="font-size:var(--t-l)">${esc(s.loc)}</b></div>
+             <div style="padding:var(--s2) 0;border-top:1px solid var(--line)"><div class="eyebrow">${s.who.length > 1 ? "А шпионы думали, что здесь" : "А шпион думал, что здесь"}</div><b style="font-size:var(--t-l)">${esc(s.loc2)}</b></div>
+           </div>`
+        : `<div class="muted">а находились вы здесь</div>
+      <div class="slip" style="flex:none;width:100%;min-height:110px"><div class="word" data-fit="44">${esc(s.loc)}</div></div>`}
+    </div>
+    <button class="btn primary big" data-act="spy-deal">Ещё партия</button>
+    <button class="btn quiet" data-act="home">Все игры</button>`; },
+
+  "who-setup": () => `
+    ${head("Кто я?")}
+    <div class="col grow scroll">
+      <div class="rule">Приложи телефон ко лбу экраном к друзьям. Они подсказывают, не называя слово. Угадал — нажми на верхнюю половину экрана, сдаёшься — на нижнюю. Нажимать могут и друзья.</div>
+      <div class="panel col" style="gap:var(--s2)">
+        <div class="opt stack"><span class="muted">Тема</span>${xseg("who","cat",[0,1,2,3], v => WHO_CATS[v].name).replace(/<button /g, '<button class="lv" ')}</div>
+        <div class="opt"><span class="muted">Время</span>${xseg("who","time",[60,90,120], v => v + " с")}</div>
+      </div>
+    </div>
+    <button class="btn primary big" data-act="who-go">Начать</button>`,
+
+  "who-count": () => `
+    ${head("Кто я?")}
+    <div class="col grow center tb">
+      <div class="eyebrow">Телефон ко лбу</div>
+      <div class="countno">${S.x.who.count}</div>
+      <div class="muted">экраном к друзьям</div>
+    </div>`,
+
+  "who-play": () => { const w = S.x.who, len = w.cur.length, k = w.log.filter(x=>x.ok).length; return `
+    <div class="zones">
+      <button class="zone up" data-act="who-ok">Угадал · жми сверху</button>
+      <button class="zone down" data-act="who-skip">Пас · жми снизу</button>
+      <div class="slip">${k ? `<span class="tally">+${k}</span>` : ""}<div class="timer" id="xtimer">${mmss(w.end - Date.now())}</div><div class="word" data-fit="${len<=8?84:len<=12?64:50}">${esc(w.cur)}</div></div>
+    </div>`; },
+
+  "who-end": () => { const w = S.x.who, n = w.log.filter(x=>x.ok).length; return `
+    ${head("Кто я?")}
+    <div class="col" style="gap:var(--s1)"><div class="eyebrow">Время вышло</div><h2 class="h-l">Угадано: ${n}</h2></div>
+    <div class="list grow scroll">${w.log.map(x=>`<div class="item" aria-pressed="${x.ok}"><span>${esc(x.w)}</span><em>${x.ok?"угадано":"пас"}</em></div>`).join("")}</div>
+    <button class="btn primary big" data-act="who-go">Следующий игрок</button>
+    <button class="btn quiet" data-act="home">Все игры</button>`; },
+
+  croc: () => { const c = S.x.croc, len = c.cur.length; return `
+    ${head("Крокодил")}
+    <div class="rule">Посмотри слово так, чтобы никто не видел, и покажи его жестами. Кто угадал, показывает следующим.</div>
+    <div class="slip ${c.show ? "pop" : ""}">${c.show
+      ? `<div class="word" data-fit="${len<=8?72:len<=11?58:46}">${esc(c.cur)}</div><small>спрячь, прежде чем показывать</small>`
+      : `<div class="word" style="font-size:44px">слово спрятано</div><small>угадано за вечер: ${c.n}</small>`}</div>
+    <button class="btn team big ta" data-act="croc-show">${c.show ? "Спрятать" : "Показать слово"}</button>
+    <div class="row"><button class="btn quiet" data-act="croc-new">Заменить</button><button class="btn quiet" data-act="croc-ok">Угадали</button></div>`; },
+
+  tod: () => { const t = S.x.tod; return `
+    ${head("Правда или действие")}
+    ${t.kind
+      ? `<div class="slip pop"><small>${t.kind === "t" ? "правда" : "действие"}</small><div class="cardtext">${esc(tidy(t.cur))}</div></div>
+         <button class="btn primary big" data-act="tod-next">Следующий игрок</button>
+         <button class="btn quiet" data-act="tod-${t.kind}">Другая карта</button>`
+      : `<div class="col grow center"><div class="eyebrow">Чей ход, тот и выбирает</div><h2 class="roundno">Правда<br><span>или действие?</span></h2></div>
+         <button class="btn team big ta" data-act="tod-t">Правда</button>
+         <button class="btn big" data-act="tod-d">Действие</button>`}`; },
+
+  most: () => `
+    ${head("Кто из нас?")}
+    <div class="rule">Прочитайте вслух и на счёт три покажите пальцем на того, кто подходит больше всех</div>
+    <div class="slip pop"><small>кто из нас скорее всего</small><div class="cardtext">${esc(S.x.most.cur)}?</div></div>
+    <button class="btn primary big" data-act="most-next">Следующий вопрос</button>`
+});
+
+const X = {   // actions of the party games; each one redraws the screen
+  home(){ matchStop(); clearInterval(xCountId); xCountId = null; stopClock(); clearInterval(countId); countId = null; lockOff(); S.screen = "home"; },
+  open(b){
+    unlockAudio(); S.screen = b.dataset.g;
+    if(S.screen === "croc" && !S.x.croc.cur) crocWord();
+    if(S.screen === "tod") S.x.tod.kind = "";
+    if(S.screen === "most" && !S.x.most.cur) S.x.most.cur = nextFrom(MOST, S.x.most.used);
+    sfx.tap();
+  },
+  xset(b){ S.x[b.dataset.g][b.dataset.k] = +b.dataset.v; },
+  "spy-n"(b){ const s = S.x.spy; s.n = Math.min(12, Math.max(3, s.n + +b.dataset.d)); },
+  "spy-deal"(){ spyDeal(); sfx.go(); },
+  "spy-show"(){ S.x.spy.show = true; sfx.tap(); },
+  "spy-next"(){
+    const s = S.x.spy; s.show = false; s.i++;
+    if(s.i >= s.n){ s.end = Date.now() + s.min*60000; s.first = rnd(s.n); S.screen = "spy-talk"; sfx.round(); lockOn(); } else sfx.tap();
+  },
+  "spy-ask"(){ S.x.spy.ask = !S.x.spy.ask; },
+  "spy-reveal"(){ S.x.spy.ask = false; S.x.spy.over = true; lockOff(); S.screen = "spy-end"; sfx.empty(); },
+  "who-go"(){ unlockAudio(); whoStart(); },
+  "who-ok"(){ whoMark(true); },
+  "who-skip"(){ whoMark(false); },
+  "croc-show"(){ S.x.croc.show = !S.x.croc.show; },
+  "croc-new"(){ crocWord(); sfx.skip(); },
+  "croc-ok"(){ S.x.croc.n++; crocWord(); sfx.ok(); },
+  "tod-t"(){ S.x.tod.kind = "t"; S.x.tod.cur = nextFrom(TRUTH, S.x.tod.used); sfx.tap(); },
+  "tod-d"(){ S.x.tod.kind = "d"; S.x.tod.cur = nextFrom(DARE, S.x.tod.used); sfx.tap(); },
+  "tod-next"(){ S.x.tod.kind = ""; },
+  "most-next"(){ S.x.most.cur = nextFrom(MOST, S.x.most.used); sfx.tap(); },
+  "match-n"(b){ const m = S.x.match; m.n = Math.min(12, Math.max(2, m.n + +b.dataset.d)); },
+  "match-deal"(){ unlockAudio(); matchDeal(); sfx.go(); },
+  "match-back"(){ matchStop(); S.screen = "match-setup"; },
+  "match-count"(){ unlockAudio(); matchCount(); },
+  "match-skip"(){ const m = S.x.match; if(m.phase === "read" && Date.now() - drawAt >= 500){ m.cur = nextFrom(MATCH_Q, m.used); sfx.skip(); } },
+  "match-redo"(){ const m = S.x.match; if(m.phase === "say" && Date.now() - drawAt >= 500){ m.phase = "read"; drawAt = Date.now(); m.cur = nextFrom(MATCH_Q, m.used); sfx.tap(); } },   // somebody spoke early or late
+  "match-yes"(){ matchMark(true); },
+  "match-no"(){ matchMark(false); },
+  "match-next"(){ const m = S.x.match; if(Date.now() - drawAt < 500) return; if(m.pi < m.plan.length - 1){ m.pi++; m.qi = 0; m.phase = "read"; drawAt = Date.now(); m.cur = nextFrom(MATCH_Q, m.used); S.screen = "match-play"; sfx.tap(); } else S.screen = "match-end"; }
+};
+function whoMark(ok){
+  const w = S.x.who;
+  if(Date.now() - drawAt < 300) return;   // a double tap must not swallow the next word
+  w.log.push({w:w.cur, ok}); w.cur = nextFrom(WHO_CATS[w.cat].list, w.used); drawAt = Date.now();
+  ok ? sfx.ok() : sfx.skip();
+}
+
+/* ---------- events ---------- */
+app.addEventListener("input", e => {
+  const d = e.target.dataset;
+  if(d.mn !== undefined){ S.x.match.names[+d.mn] = e.target.value; save(); return; }
+  if(d.t === undefined) return;
+  if(d.f === "name"){
+    S.teams[+d.t].name = e.target.value;
+    const fb = app.querySelector(`[data-k="first"][data-v="${d.t}"]`);
+    if(fb) fb.textContent = e.target.value.trim() || ("Команда " + (+d.t+1));
+  } else S.teams[+d.t].players[+d.i] = e.target.value;
+  save();
+});
+app.addEventListener("click", e => {
+  const b = e.target.closest("[data-act]"); if(!b) return;
+  const act = b.dataset.act;
+  // a tap aimed at a turn button must not land on the summary that just replaced it
+  if((act === "apply" || act === "toggle" || act === "late") && Date.now() - sumAt < 700) return;
+  // a double tap must not swallow the next word unseen
+  if((act === "ok" || act === "skip") && Date.now() - drawAt < 300) return;
+  if(act !== "reset") S.confirm = false;
+  if(X[act]){   // a redraw of the same screen keeps the list where it was scrolled
+    const was = S.screen, sc = app.querySelector(".scroll"), top = sc ? sc.scrollTop : 0;
+    X[act](b); render();
+    if(S.screen === was && top){ const sc2 = app.querySelector(".scroll"); if(sc2) sc2.scrollTop = top; }
+    return; }
+  switch(act){
+    case "pl": {   // add or remove a player, keeping the list where it was scrolled
+      const pl = S.teams[+b.dataset.t].players, sc = app.querySelector(".scroll"), top = sc ? sc.scrollTop : 0;
+      if(+b.dataset.d > 0 && pl.length < MAX_P) pl.push(""); else if(+b.dataset.d < 0 && pl.length > MIN_P) pl.pop();
+      render(); const sc2 = app.querySelector(".scroll"); if(sc2) sc2.scrollTop = top;
+      return; }
+    case "cfg":   // update in place: a full render would reset scroll and focus
+      S.cfg[b.dataset.k] = +b.dataset.v;
+      if(b.dataset.k === "sound"){ unlockAudio(); sfx.ok(); }
+      b.parentNode.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
+      save(); return;
+    case "again": S.cfg.first = 1 - S.cfg.first;   // a rematch is opened by the other team
+    case "start": newGame(); break;
+    case "go": unlockAudio(); startCount(); return;
+    case "ok": mark(true); streak++; lastMark = "ok"; flash("ok"); buzz(30); draw() ? (streak % 3 ? sfx.ok() : sfx.ok3()) : sfx.empty(); break;
+    case "skip": mark(false); streak = 0; lastMark = "skip"; flash("skip"); buzz([15,40,15]); draw(); sfx.skip(); break;
+    case "pause": stopClock(); S.paused = true; break;
+    case "resume": unlockAudio(); S.paused = false; run(); break;
+    case "toggle": {   // update in place: a full render would throw the list back to the top
+      const x = S.log[+b.dataset.i]; x.ok = !x.ok;
+      b.setAttribute("aria-pressed", x.ok); b.querySelector("em").textContent = x.ok ? "угадано" : "в шляпу";
+      document.getElementById("apply").textContent = sumLabel(); sfx.tap(); save(); return; }
+    case "late": {   // the word the clock ran out on: back to the hat, guessed in time, or taken by the rivals
+      const x = S.log[S.log.length-1], v = +b.dataset.v; x.ok = v === 1; x.steal = v === 2;
+      b.parentNode.querySelectorAll("button").forEach(q => q.setAttribute("aria-pressed", q === b));
+      document.getElementById("apply").textContent = sumLabel(); v === 2 ? sfx.ok3() : sfx.tap(); save(); return; }
+    case "apply": applyTurn(); S.screen === "final" ? sfx.win() : S.screen === "round" ? sfx.round() : sfx.tap(); break;
+    case "next": S.screen = "ready"; sfx.tap(); break;
+    case "setup": S.screen = "setup"; break;
+    case "reset": if(S.screen === "turn" && timerId !== null){ stopClock(); S.paused = true; } S.confirm = true; break;
+    case "reset-yes": stopClock(); clearInterval(countId); countId = null; S.screen = "setup"; break;
+    case "reset-no": break;
+  }
+  render();
+});
+
+/* ---------- boot ---------- */
+function start(data){
+  clearInterval(timerId); timerId = null;
+  const valid = d => d && V[d.screen] && d.cfg && Array.isArray(d.hat) && Array.isArray(d.all) && Array.isArray(d.log)
+    && Array.isArray(d.teams) && d.teams.length === 2 && d.teams.every(t => t && Array.isArray(t.players) && t.players.length >= MIN_P && t.players.length <= MAX_P && Array.isArray(t.score));
+  let saved = valid(data) ? data : null;
+  if(!saved){ try{ const d = JSON.parse(localStorage.getItem(KEY)); if(valid(d)) saved = d; }catch(e){} }
+  S = Object.assign(fresh(), saved || {});
+  S.confirm = false;
+  const dx = freshX(); for(const k in dx) dx[k] = Object.assign(dx[k], (S.x || {})[k] || {}); S.x = dx;
+  clearInterval(xCountId); xCountId = null;
+  if(S.screen === "who-play" || S.screen === "who-count") S.screen = "who-setup";   // reloaded mid-turn
+  { const m = S.x.match; clearInterval(mCountId); mCountId = null;   // a saved game of pairs must still add up, or it starts over
+    m.n = Math.min(12, Math.max(2, m.n|0 || 4)); if(![3,5,7].includes(m.per)) m.per = 5; if(![1,2,3].includes(m.k)) m.k = 2;
+    if(!Array.isArray(m.names)) m.names = []; m.names = [...Array(12).keys()].map(i => typeof m.names[i] === "string" ? m.names[i] : "");
+    const ok = Array.isArray(m.plan) && m.plan.length && Array.isArray(m.score) && m.score.length === m.plan.length && m.pi >= 0 && m.pi < m.plan.length
+      && m.plan.every(p => Array.isArray(p) && p.length === 2 && p.every(i => i >= 0 && i < m.n)) && m.qi >= 0 && m.qi <= m.per && typeof m.cur === "string" && m.cur;
+    if(S.screen.startsWith("match-") && S.screen !== "match-setup" && !ok) S.screen = "match-setup";
+    if(m.phase !== "say") m.phase = "read";
+    if(S.screen === "match-play" && m.qi >= m.per) S.screen = m.pi >= m.plan.length - 1 ? "match-end" : "match-res"; }
+  if(S.cfg.first !== 1) S.cfg.first = 0;
+  if(![0,1,2].includes(S.cfg.level)) S.cfg.level = 1;
+  if(![30,50,80].includes(S.cfg.words)) S.cfg.words = 50;   // older saves had 40 and 60
+  clearInterval(countId); countId = null;
+  if(S.screen === "count") S.screen = "ready";   // reloaded during the countdown
+  if(S.cfg.sound !== 0) S.cfg.sound = 1;
+  if(S.cfg.steal !== 0) S.cfg.steal = 1;
+  delete S.cfg.mix; if(!Array.isArray(S.ord) || S.ord.length !== 2) S.ord = [[],[]];
+  if(S.screen === "turn") S.paused = true;   // reloaded mid-turn: resume by hand
+  render();
+}
+function onHide(){   // a call, a notification or a locked screen must not eat the turn
+  if(timerId !== null && S.screen === "turn"){ stopClock(); S.paused = true; render(); }
+  else if(mCountId !== null){ matchStop(); render(); }
+  else if(countId !== null && S.screen === "count"){ clearInterval(countId); countId = null; S.screen = "ready"; render(); }
+  save();
+}
+document.addEventListener("visibilitychange", () => { if(document.hidden) onHide(); else if(HAT_PLAY.includes(S.screen)) lockOn(); });
+window.addEventListener("pagehide", onHide);
+window.claude?.hot?.snapshot?.(() => S);
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+</script>
+</body>
+</html>
