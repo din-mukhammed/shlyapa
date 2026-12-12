@@ -176,7 +176,7 @@ svg.ic{display:block;width:18px;height:18px;fill:none;stroke:currentColor;stroke
 .item[aria-pressed="true"]{background:var(--raised);color:var(--text);box-shadow:var(--edge),var(--top)}
 .item[aria-pressed="true"] em{color:var(--pos)}
 
-.item.gi{min-height:56px;padding:var(--s2) var(--s4);font-size:var(--t-m)}
+.item.gi{min-height:48px;padding:var(--s2) var(--s4);font-size:var(--t-m)}
 .item.gi span{display:flex;flex-direction:column;gap:2px;min-width:0}
 .item.gi b{font-weight:600;font-size:18px;color:var(--text);overflow-wrap:anywhere}
 .item.gi i{font:400 var(--t-xs)/16px var(--ui);font-style:normal;color:var(--text-2)}
@@ -573,7 +573,7 @@ const WHO_CATS = [{name:"Всё", list:PERS.concat(PROF, ANIM)}, {name:"Геро
 const TRUTH = `Какая твоя самая нелепая покупка?|Что ты делал(а) втайне от родителей в детстве?|Самое неловкое сообщение, которое ты отправил(а) не тому человеку?|Кому из присутствующих ты бы доверил(а) свой телефон на день?|Какая у тебя самая странная привычка?|Чего ты боишься, хотя это глупо?|Какую песню ты слушаешь, но стесняешься в этом признаться?|Самая большая ложь, которую ты сказал(а) учителю или начальнику?|Что последнее ты искал(а) в интернете?|Какой твой самый провальный кулинарный эксперимент?|О каком поступке ты жалеешь до сих пор?|Кто из присутствующих лучше всех одевается?|Какое прозвище у тебя было в школе?|Самый странный сон, который ты помнишь?|На что ты потратил(а) бы миллион за один день?|Какой фильм ты пересматривал(а) больше всего раз?|Что ты делаешь, когда никто не видит?|Самая неловкая ситуация на свидании?|Какую суперспособность ты бы выбрал(а) и зачем?|Что ты притворяешься, что любишь, хотя на самом деле нет?|Когда ты в последний раз плакал(а) и почему?|Какой твой самый бесполезный талант?|Кто из знаменитостей был твоей первой любовью?|Что самое детское ты делаешь до сих пор?|Какое правило ты нарушаешь регулярно?|Самый странный подарок, который ты получал(а)?|Что тебя бесит в людях больше всего?|С кем из присутствующих ты бы поменялся(ась) жизнью на день?|Какой самый глупый спор ты проиграл(а)?|Что ты до сих пор не умеешь, хотя все умеют?|Какой твой самый неудачный образ или причёска?|За что тебе было стыдно перед незнакомцами?|Что ты соврал(а) сегодня?|Какая твоя любимая еда, которую другие считают гадостью?|Чем ты гордишься, но редко рассказываешь?|Какой комплимент ты запомнил(а) навсегда?|Что бы ты изменил(а) в себе, если бы мог(ла)?|С кем из присутствующих ты бы пошёл(ла) в поход на неделю?|Какая твоя самая безумная мечта?|Какой твой поступок родители до сих пор припоминают?`.split("|");
 const DARE = `Изобрази любое животное, пока остальные не угадают.|Говори с акцентом до своего следующего хода.|Спой припев песни, которую выберут остальные.|Станцуй без музыки 20 секунд.|Сделай комплимент каждому в комнате.|Расскажи анекдот. Никто не засмеялся — расскажи ещё один.|Покажи последнее фото в своей галерее.|Изобрази игрока слева так, чтобы все узнали.|Говори только вопросами до своего следующего хода.|Сделай 10 приседаний, считая вслух на иностранном языке.|Продай компании любой предмет в комнате за 30 секунд.|Произнеси тост в честь игрока справа.|Простой на одной ноге до конца следующего хода.|Расскажи, что произошло за вечер, голосом диктора новостей.|Придумай каждому в комнате прозвище.|Покажи свой лучший танцевальный приём.|Прочитай последнее полученное сообщение драматическим голосом.|Изобрази, как ты просыпаешься в понедельник.|Сделай селфи с самым смешным лицом и покажи всем.|Говори шёпотом до своего следующего хода.|Расскажи стишок из детства с выражением.|Изобрази работу любого бытового прибора.|Признайся в любви ближайшему предмету мебели.|Пройдись по комнате как модель на показе.|Назови пять стран за десять секунд. Не успел(а) — десять прыжков.|Изобрази известную картину или памятник.|Обними каждого, кто сидит рядом.|Скажи любую скороговорку три раза подряд без ошибок.|Сыграй соло на воображаемой гитаре, 15 секунд.|Расскажи о своём дне голосом спортивного комментатора.|Изобрази смайлик, который назовут остальные.|Поменяйся местами с игроком, которого выберет компания.|Смейся злодейским смехом 10 секунд.|Придумай рекламу воды из-под крана.|Покажи без слов свой любимый фильм.|Дай интервью как знаменитость: остальные задают три вопроса.|Сосчитай от 20 до 1 как можно быстрее.|Изобрази робота, который учится танцевать.|Скажи каждому игроку, на какого сказочного героя он похож.|Изобрази, как ты пытаешься незаметно уйти с вечеринки.`.split("|");
 const MOST = `проспит важную встречу|забудет, зачем пришёл в комнату|станет знаменитым|выживет на необитаемом острове|потеряется в собственном городе|заплачет над мультфильмом|уедет жить в другую страну|съест чужую еду из холодильника|выиграет в лотерею и никому не скажет|заведёт десять кошек|опоздает на собственную свадьбу|начнёт танцевать первым|случайно выдаст секрет|купит ненужную вещь на распродаже|заблудится с навигатором|станет миллионером|напишет книгу|уснёт в кино|забудет чей-то день рождения|будет спорить до последнего|засмеётся в неподходящий момент|заведёт блог про еду|пробежит марафон|попадёт в новости|будет искать телефон, держа его в руке|ответит на сообщение через неделю|съест целую пиццу в одиночку|станет президентом|пойдёт в поход и забудет палатку|подружится с незнакомцем в очереди|сорвётся в путешествие завтра же|посмотрит сериал за одну ночь|разговаривает с животными|перепутает имена на первом свидании|придумает гениальный стартап|поёт в душе на весь дом|отправит сообщение не в тот чат|выучит новый язык за год|испугается собственного отражения|принесёт еду на любую встречу|устроит вечеринку без повода|заплатит за всех в кафе|переедет в деревню|станет героем мема|забудет выключить утюг|выиграет в «Шляпу»|начнёт новую жизнь с понедельника|расплачется от счастья|даст лучший совет|уснёт первым на этой вечеринке`.split("|");
-const MATCH_Q = "Фрукт|Овощ|Ягода|Суп|Напиток|Сладость|Начинка для пиццы|Начинка для блинов|Блюдо из картошки|Новогоднее блюдо|Завтрак|Фастфуд|Вкус мороженого|Специя|Соус|Гарнир|Что кладут в чай|Что лежит в каждом холодильнике|Домашнее животное|Дикое животное|Птица|Рыба|Насекомое|Дерево|Цветок|Порода собак|Имя для кота|Кличка для собаки|Женское имя|Мужское имя|Цвет|Число от 1 до 10|Месяц|День недели|Время года|Планета|Столица|Город России|Страна для отпуска|Река|Достопримечательность|Иностранный язык|Валюта|Марка машины|Транспорт|Вид спорта|Зимняя забава|Летняя забава|Настольная игра|Компьютерная игра|Танец|Музыкальный инструмент|Жанр музыки|Песня для караоке|Русский писатель|Сказка|Сказочный злодей|Герой мультфильма|Мультфильм из детства|Супергерой|Суперспособность|Волшебный предмет|Фильм, который смотрят в Новый год|Фильм про любовь|Фильм ужасов|Сериал|Актёр|Певица|Школьный предмет|Профессия|Профессия мечты в детстве|Кто работает ночью|Праздник|Знак зодиака|Драгоценный камень|Часть тела|Предмет на кухне|Мебель|Зимняя одежда|Обувь|Что лежит в кармане|Что есть в каждой сумке|Что берут на пляж|Что берут в поход|Что забывают дома|Что покупают в аптеке|Что есть в каждой ванной|Инструмент в гараже|Что растёт на грядке|Что летает|Что бывает круглым|Что бывает красным|Что бывает холодным|Что бывает липким|Что бывает громким|Что вкусно пахнет|Что ужасно пахнет|Чего боятся дети|Чего боятся взрослые|Чем занимаются на даче|Чем заняться в дождь|Что делают утром первым делом|Что делают на свадьбе|Что дарят на день рождения|Что просят у Деда Мороза|Лучший подарок маме|За что поднимают тост|Причина опоздания|Причина не пойти на работу|Что бесит в транспорте|Самое скучное занятие|Вредная привычка|Приложение в телефоне|Что стоит на рабочем столе|Что есть у пирата|Что есть у врача|Оружие рыцаря|Чем пахнет Новый год|Что страшно потерять|Что всегда заканчивается не вовремя|Что ищут по всей квартире|Что откладывают на потом".split("|");
+const MATCH_Q = "Фрукт|Овощ|Ягода|Суп|Напиток|Сладость|Начинка для пиццы|Начинка для блинов|Блюдо из картошки|Новогоднее блюдо|Завтрак|Фастфуд|Вкус мороженого|Специя|Соус|Гарнир|Что кладут в чай|Что лежит в каждом холодильнике|Домашнее животное|Дикое животное|Птица|Рыба|Насекомое|Дерево|Цветок|Порода собак|Имя для кота|Кличка для собаки|Женское имя|Мужское имя|Месяц|День недели|Планета|Столица|Город России|Страна для отпуска|Река|Достопримечательность|Иностранный язык|Валюта|Марка машины|Транспорт|Вид спорта|Зимняя забава|Летняя забава|Настольная игра|Компьютерная игра|Танец|Музыкальный инструмент|Жанр музыки|Песня для караоке|Русский писатель|Сказка|Сказочный злодей|Герой мультфильма|Мультфильм из детства|Супергерой|Суперспособность|Волшебный предмет|Фильм, который смотрят в Новый год|Фильм про любовь|Фильм ужасов|Сериал|Актёр|Певица|Школьный предмет|Профессия|Профессия мечты в детстве|Кто работает ночью|Праздник|Знак зодиака|Драгоценный камень|Часть тела|Предмет на кухне|Мебель|Зимняя одежда|Обувь|Что лежит в кармане|Что есть в каждой сумке|Что берут на пляж|Что берут в поход|Что забывают дома|Что покупают в аптеке|Что есть в каждой ванной|Инструмент в гараже|Что растёт на грядке|Что летает|Что бывает круглым|Что бывает красным|Что бывает холодным|Что бывает липким|Что бывает громким|Что вкусно пахнет|Что ужасно пахнет|Чего боятся дети|Чего боятся взрослые|Чем занимаются на даче|Чем заняться в дождь|Что делают утром первым делом|Что делают на свадьбе|Что дарят на день рождения|Что просят у Деда Мороза|Лучший подарок маме|За что поднимают тост|Причина опоздания|Причина не пойти на работу|Что бесит в транспорте|Самое скучное занятие|Вредная привычка|Приложение в телефоне|Что стоит на рабочем столе|Что есть у пирата|Что есть у врача|Оружие рыцаря|Чем пахнет Новый год|Что страшно потерять|Что всегда заканчивается не вовремя|Что ищут по всей квартире|Что откладывают на потом|Что есть в каждом офисе|Что можно делать только ночью|Что люди делают в лифте|Что нельзя делать в гостях|Что кричат на концерте|Что есть дома у бабушки|Что берут в самолёт|За что ругают в детстве|Что обещают себе с понедельника|На что уходят деньги|Что ищут в интернете в три часа ночи|Что лежит в аптечке|Чем заняться без интернета|Что лежит в багажнике|Отговорка, чтобы не идти в гости|Что говорят все мамы|Признаки осени|Запахи детства|Что едят на шашлыках|Что показывают в новостях|Что вешают на стену|Что кладут в салат|Что бывает жёлтым|Что бывает зелёным|Что бывает полосатым|Что бывает острым|Что можно открыть|Что можно сломать|Что светится в темноте|Что есть в каждой школе|Что есть в каждой деревне|Что есть в аэропорту|Звуки утра|Чем пахнет лето|Суеверия и приметы|Что дарят на 8 Марта|Что дарят на 23 февраля|Фразы учителей|Что делают в пробке|Что делают в очереди|Что берут в баню|Русские народные сказки|Советские фильмы|Страны Европы|Города на букву М|Имена на букву А|Животные на букву К|Еда на букву С|Что едят руками|Что пьют горячим|Что жарят на сковороде|Что заготавливают на зиму|Игры с мячом|Что есть в спортзале|Что носят на голове|Что носят летом|Причины не спать ночью|Что бесит по утрам|Что радует в пятницу|Что делают на корпоративе|Что нужно коту для счастья|Команды для собаки|Что растёт в лесу|Кто живёт в море|Кто живёт в Африке|Что берут с собой на дачу|Что можно делать на диване|Что стоит в прихожей|Чего не хватает в отпуске|Что вспоминают про школу|Что всегда теряется|Что есть в кабинете врача|Чем украшают ёлку|Что пишут в поздравительной открытке|Что продают на рынке|Что можно услышать во дворе|Виды отдыха|Домашние дела|Чем занимаются на пенсии|Что умеет делать робот".split("|");
 const GAMES = [
   {id:"setup",     name:"Шляпа",               about:"Объясни команде как можно больше слов за минуту.",                 who:"от 4 игроков · 2 команды"},
   {id:"spy-setup", name:"Шпион",               about:"У всех одно место, у шпиона — похожее. И он об этом не знает.",                    who:"3–12 игроков"},
@@ -581,7 +581,7 @@ const GAMES = [
   {id:"croc",      name:"Крокодил",            about:"Покажи слово жестами, без единого звука.",                         who:"от 3 игроков"},
   {id:"tod",       name:"Правда или действие", about:"Честный ответ или смешное задание.",                               who:"от 3 игроков"},
   {id:"most",      name:"Кто из нас?",         about:"На счёт три все показывают на того, кто скорее всего…",            who:"от 3 игроков"},
-  {id:"match-setup", name:"Совпадение", about:"Все тайно отвечают на одну тему. Совпал с другими — получаешь очки.", who:"2–12 игроков · можно с разных телефонов"}
+  {id:"match-setup", name:"Совпадение", about:"Пять ответов на одну тему. В одном раунде надо совпасть с друзьями, в другом — наоборот.", who:"2–12 игроков · можно с разных телефонов"}
 ];
 function freshX(){
   return {spy:{n:6,spies:1,min:8,blind:1,loc2:"",usedP:[],i:0,show:false,loc:"",who:[],end:0,first:0,over:false,ask:false,used:[]},
@@ -611,31 +611,44 @@ let xCountId = null;
 /* ---------- Совпадение: everyone for themselves, on one phone or each on their own ---------- */
 const SITE = "din-mukhammed.github.io/shlyapa";
 const M_MAX = 12, M_PREFIX = "shlyapa-sovp-";
-let mT = null, mNet = {st:"idle"}, mDraft = "", mSel = -1, mBeat = null, mRetry = null, mLast = 0;
+let mT = null, mNet = {st:"idle"}, mDraft = ["","","","",""], mSel = -1, mBeat = null, mRetry = null, mLast = 0;
 const mx = () => S.x.match;
 const mNorm = s => String(s).toLowerCase().replace(/ё/g,"е").replace(/[^a-zа-я0-9]+/g," ").trim();
 const mClean = (s, n) => String(s == null ? "" : s).replace(/\s+/g," ").trim().slice(0, n);
 const mIsHost = () => mx().mode !== "join";
 const mMe = () => { const m = mx(), G = m.G; return G ? G.players.find(p => p.id === (m.mode === "local" ? (G.players[G.turn] || {}).id : m.pid)) : null; };
 const mDone = p => p.done !== undefined ? p.done : p.ans != null;
-function mPts(G, id){ const g = (G.groups || []).find(g => g.ids.includes(id)); return g ? g.ids.length - 1 : 0; }
+const M_TYPES = {
+  match:  {name:"Совпасть",      rule:"Очко за каждого, кто написал то же, что и ты", hit:n => n > 1,   pts:n => n - 1},
+  unique: {name:"Не совпасть",   rule:"Очко за каждый ответ, которого нет больше ни у кого", hit:n => n === 1, pts:n => 1},
+  pair:   {name:"Найти пару",    rule:"2 очка за ответ, который есть ровно у одного другого игрока", hit:n => n === 2, pts:n => 2}
+};
+const mT_ = G => M_TYPES[G.type] || M_TYPES.match;
+function mType(r, total, n){   // the kinds of round take turns; the last one is a plain match for double points
+  if(r >= total - 1) return "match";
+  const t = ["match","unique","match","pair","unique"][r % 5];
+  return t === "pair" && n < 3 ? "unique" : t;
+}
+const mGPts = (G, g) => mT_(G).hit(g.ids.length) ? mT_(G).pts(g.ids.length) * (G.mult || 1) : 0;   // what one answer brings each of its authors
+function mPts(G, id){ return (G.groups || []).reduce((a, g) => a + (g.ids.includes(id) ? mGPts(G, g) : 0), 0); }
+const mList = v => (Array.isArray(v) ? v : []).slice(0, 5).map(x => mClean(typeof x === "string" ? x : "", 20)).filter((x, i, a) => mNorm(x) && a.findIndex(y => mNorm(y) === mNorm(x)) === i);
 function mNewGame(players){
   const m = mx();
   m.G = {phase: m.mode === "local" ? "answer" : "lobby", r:0, total:m.rounds, q:"", turn:0, show:false, groups:null,
          players: players.map(p => ({id:p.id, name:p.name, score:0, ans:null, on:true}))};
-  if(m.mode === "local") m.G.q = nextFrom(MATCH_Q, m.used);
+  if(m.mode === "local") mRound();
 }
-function mRound(){ const m = mx(), G = m.G; G.phase = "answer"; G.q = nextFrom(MATCH_Q, m.used); G.turn = 0; G.show = false; G.groups = null; G.players.forEach(p => p.ans = null); mDraft = ""; mSel = -1; }
+function mRound(){ const m = mx(), G = m.G; G.phase = "answer"; G.q = nextFrom(MATCH_Q, m.used); G.type = mType(G.r, G.total, G.players.length); G.mult = G.r >= G.total - 1 && G.total > 1 ? 2 : 1; G.turn = 0; G.show = false; G.groups = null; G.players.forEach(p => p.ans = null); mDraft = ["","","","",""]; mSel = -1; }
 function mGroups(G){   // the same answer, whatever its case and punctuation, is one group
   const map = new Map();
-  G.players.forEach(p => { const k = mNorm(p.ans || ""); if(!k) return; if(!map.has(k)) map.set(k, {text:p.ans, ids:[]}); map.get(k).ids.push(p.id); });
+  G.players.forEach(p => mList(p.ans).forEach(a => { const k = mNorm(a); if(!map.has(k)) map.set(k, {text:a, ids:[]}); map.get(k).ids.push(p.id); }));
   return [...map.values()];
 }
-function mReveal(){ const G = mx().G; if(!G || G.phase !== "answer") return; G.players.forEach(p => { if(p.ans == null) p.ans = ""; }); G.groups = mGroups(G).sort((a,b) => b.ids.length - a.ids.length); G.merged = false; G.phase = "reveal"; mSel = -1; drawAt = Date.now(); sfx.round(); }
-function mAnswer(id, text){   // host side: one answer per player per round
+function mReveal(){ const G = mx().G; if(!G || G.phase !== "answer") return; G.players.forEach(p => { if(p.ans == null) p.ans = []; }); G.groups = mGroups(G).sort((a,b) => b.ids.length - a.ids.length); G.merged = false; G.phase = "reveal"; mSel = -1; drawAt = Date.now(); sfx.round(); }
+function mAnswer(id, list){   // host side: one set of up to five answers per player per round
   const G = mx().G; if(!G || G.phase !== "answer") return;
   const p = G.players.find(p => p.id === id); if(!p || p.ans != null) return;
-  p.ans = mClean(text, 24);
+  p.ans = mList(list);
   if(mx().mode === "local"){ G.turn++; G.show = false; if(G.turn >= G.players.length) mReveal(); }
   else if(G.players.filter(p => p.on).every(p => p.ans != null)) mReveal();
 }
@@ -701,7 +714,7 @@ function mJoinT(code, h){
 const mCid = {};   // connection id -> player id, on the host
 function mViewFor(id){   // what one player may know: nobody's answers until the reveal
   const G = mx().G, hide = G.phase === "answer";
-  return {t:"state", code:mx().code, G:{phase:G.phase, r:G.r, total:G.total, q:G.q, groups:G.groups,
+  return {t:"state", code:mx().code, G:{phase:G.phase, r:G.r, total:G.total, q:G.q, type:G.type, mult:G.mult, groups:G.groups,
     players:G.players.map(p => ({id:p.id, name:p.name, score:p.score, on:p.on, done:p.ans != null, ans: hide && p.id !== id ? null : p.ans}))}};
 }
 function mPush(){ if(!mT || mx().mode !== "host" || !mx().G) return; for(const c in mCid) mT.send(c, mViewFor(mCid[c])); }
@@ -713,14 +726,14 @@ function mHostMsg(c, d){
     if(!p){ if(G.players.length >= M_MAX){ mT.send(c, {t:"full"}); return; } p = {id, name, score:0, ans:null, on:true}; G.players.push(p); sfx.tap(); }
     for(const k in mCid) if(mCid[k] === id) delete mCid[k];
     p.on = true; p.name = name; mCid[c] = id;
-  } else if(d.t === "ans" && mCid[c]) mAnswer(mCid[c], typeof d.text === "string" ? d.text : "");
+  } else if(d.t === "ans" && mCid[c]) mAnswer(mCid[c], d.list);
   else return;
   mPush(); mSync();
 }
 function mSync(){   // redraw without wiping a half-typed answer
   save(); if(!S.screen.startsWith("match-")) return;
   const el = document.activeElement, w = document.getElementById("m-wait"), G = mx().G;
-  if(el && el.id === "m-ans" && G && G.phase === "answer" && w){ w.textContent = mWaitText(G); return; }
+  if(el && el.dataset && el.dataset.mf === "ans" && G && G.phase === "answer" && w){ w.textContent = mWaitText(G); return; }
   render();
 }
 const mWaitText = G => { const on = G.players.filter(p => p.on), d = on.filter(mDone).length; return "Ответили " + d + " из " + on.length; };
@@ -749,7 +762,7 @@ function mJoin(){
       if(d.t === "full"){ mNet = {st:"error", msg:"В комнате уже 12 игроков"}; m.G = null; mSync(); return; }
       if(d.t !== "state" || !d.G || !Array.isArray(d.G.players)) return;
       const old = m.G, G = d.G; m.G = G; mNet = {st:"open"};
-      if(!old || old.phase !== G.phase || old.r !== G.r){ if(G.phase === "answer"){ mDraft = ""; sfx.go(); } else if(G.phase === "reveal") sfx.round(); else if(G.phase === "end") sfx.win(); render(); save(); }
+      if(!old || old.phase !== G.phase || old.r !== G.r){ if(G.phase === "answer"){ mDraft = ["","","","",""]; sfx.go(); } else if(G.phase === "reveal") sfx.round(); else if(G.phase === "end") sfx.win(); render(); save(); }
       else mSync(); },
     onClose(){ mNet = {st:"lost"}; mSync(); again(); },
     onMissing(){ if(m.G){ mNet = {st:"lost"}; again(); } else mNet = {st:"error", msg:"Комната " + m.code + " не найдена. Проверь код и что ведущий не закрыл игру"}; mSync(); },
@@ -759,14 +772,14 @@ function mJoin(){
 }
 function mResume(){ const m = mx(); if(!m.G) return false; S.screen = "match-play"; if(m.mode === "host"){ if(!mT) mHost(false); } else if(m.mode === "join") mJoin(); return true; }
 function mLeave(){ const m = mx(); if(m.mode === "host" && mT) for(const c in mCid) mT.send(c, {t:"closed"});   // tell the guests before the room goes
-  mClose(); m.G = null; m.mode = m.mode === "local" ? "local" : "net"; mDraft = ""; mSel = -1; S.screen = "match-setup"; }
+  mClose(); m.G = null; m.mode = m.mode === "local" ? "local" : "net"; mDraft = ["","","","",""]; mSel = -1; S.screen = "match-setup"; }
 let mErr = "";
-function mSend(text){   // my answer for this round: straight into the game on the host, over the wire from a guest
+function mSend(list){   // my answer for this round: straight into the game on the host, over the wire from a guest
   const m = mx(), G = m.G, me = mMe(); if(!G || G.phase !== "answer" || !me || mDone(me)) return;
   if(m.mode === "local" && !G.show) return;
-  if(m.mode === "join"){ if(mNet.st !== "open" || !mT) return; mT.send({t:"ans", text}); me.done = true; me.ans = text; }
-  else { mAnswer(me.id, text); mPush(); }
-  mDraft = ""; sfx.tap();
+  if(m.mode === "join"){ if(mNet.st !== "open" || !mT) return; mT.send({t:"ans", list}); me.done = true; me.ans = list; }
+  else { mAnswer(me.id, list); mPush(); }
+  mDraft = ["","","","",""]; sfx.tap();
 }
 function whoStart(){   // 3, 2, 1, then the clock starts
   const w = S.x.who; clearInterval(xCountId);
@@ -799,7 +812,7 @@ Object.assign(V, {
   "match-setup": () => { const m = mx(), net = m.mode !== "local"; return `
     ${head("Совпадение")}
     <div class="col grow scroll">
-      <div class="rule">Каждый сам за себя. Все тайно отвечают на одну тему. Совпал с кем-то — получаешь очко за каждого, кто написал то же самое. Думай не о себе, а о том, что напишут остальные.</div>
+      <div class="rule">Каждый сам за себя. Все тайно пишут до пяти ответов на одну тему. Раунды чередуются: в «Совпасть» очки дают одинаковые ответы, в «Не совпасть» — те, до которых никто больше не додумался, в «Найти пару» — ответ, совпавший ровно с одним человеком. В финале очки удваиваются.</div>
       ${m.G ? `<div class="panel col" style="padding:var(--s4)"><b>Игра не закончена</b>
           <div class="row"><button class="btn primary" data-act="m-resume">Вернуться</button><button class="btn quiet" data-act="m-leave">Закончить её</button></div></div>` : `
       <div class="seg">${[["local","Один телефон"],["net","У каждого свой"]].map(([v,l])=>`<button class="nm" data-act="m-mode" data-v="${v}" aria-pressed="${net === (v==="net")}">${l}</button>`).join("")}</div>
@@ -840,26 +853,29 @@ Object.assign(V, {
     ${host ? (G.players.length > 1 ? `<button class="btn primary big" data-act="m-begin">Начать игру · ${G.players.length} ${plural(G.players.length,"игрок","игрока","игроков")}</button>` : `<div class="muted" style="text-align:center">Ждём хотя бы одного игрока</div>`)
            : `<div class="muted" style="text-align:center">Ждём, когда ведущий начнёт</div>`}
     <button class="btn quiet" data-act="m-leave">${host ? "Закрыть комнату" : "Выйти"}</button>`;
-    const top = `<div class="eyebrow" style="text-align:center">Раунд ${Math.min(G.r+1, G.total)} из ${G.total}</div>`;
-    const field = btn => `<div class="card"><input id="m-ans" data-mf="ans" value="${esc(mDraft)}" placeholder="Твой ответ" maxlength="24" autocomplete="off" autocapitalize="off" enterkeyhint="done"></div>
-      <button class="btn primary big" data-act="m-submit">${btn}</button><button class="btn quiet" data-act="m-pass">Не знаю</button>`;
-    const card = `<div class="slip pop" style="flex:none;min-height:104px;padding:24px 20px;gap:var(--s2)"><small>что напишут остальные?</small><div class="cardtext" style="font-size:26px">${esc(G.q)}</div></div>`;
+    const T = mT_(G), dbl = (G.mult || 1) > 1, top = `<div class="eyebrow" style="text-align:center">Раунд ${Math.min(G.r+1, G.total)} из ${G.total} · ${T.name}${dbl ? " · очки ×2" : ""}</div>`;
+    const field = btn => `<div class="col grow scroll" style="gap:var(--s2)">
+        <div class="col ${G.type === "unique" ? "tb" : "ta"}" style="gap:var(--s1)"><h2 class="h-l">${esc(G.q)}</h2><div class="rule"><b>${T.name}.</b> ${T.rule}${dbl ? ". Финал: очки удваиваются" : ""}</div></div>
+        <div class="card"><div class="grid2">${[0,1,2,3,4].map(i=>`<input id="m-a${i}" data-mf="ans" data-i="${i}" value="${esc(mDraft[i] || "")}" placeholder="Ответ ${i+1}" maxlength="20" autocomplete="off" autocapitalize="off" enterkeyhint="${i < 4 ? "next" : "done"}" aria-label="Ответ ${i+1}">`).join("")}</div></div>
+      </div>
+      <button class="btn primary big" data-act="m-submit">${btn}</button><button class="link" data-act="m-pass" style="align-self:center">Не знаю ни одного</button>`;
+    const card = `<div class="slip pop ${G.type === "unique" ? "tb" : "ta"}" style="flex:none;min-height:104px;padding:24px 20px;gap:var(--s2)"><small>${T.name.toLowerCase()}${dbl ? " · очки ×2" : ""}</small><div class="cardtext" style="font-size:26px">${esc(G.q)}</div></div>`;
     if(G.phase === "answer" && local){ const p = G.players[G.turn]; return G.show ? `
     ${head("Совпадение")}${top}
-    <div class="eyebrow" style="text-align:center">Отвечает ${esc(p.name)}</div>
-    ${card}${field(G.turn === G.players.length - 1 ? "Готово, раскрыть ответы" : "Готово, передать дальше")}` : `
+    <div class="eyebrow" style="text-align:center">Отвечает ${esc(p.name)} · до пяти ответов</div>
+    ${field(G.turn === G.players.length - 1 ? "Готово, раскрыть ответы" : "Готово, передать дальше")}` : `
     ${head("Совпадение")}
     <div class="col grow center ${tc(G.turn%2)}">${top}
-      <div class="ticket"><div class="muted">Телефон берёт</div><h2 class="who" data-fit="">${esc(p.name)}</h2><div class="muted">Никому не показывай свой ответ</div></div>
+      <div class="ticket"><div class="muted">Телефон берёт</div><h2 class="who" data-fit="">${esc(p.name)}</h2><div class="muted">Никому не показывай свои ответы</div></div>
+      <div class="rule" style="text-align:center"><b>${T.name}.</b> ${T.rule}${dbl ? ". Финал: очки удваиваются" : ""}</div>
       <div class="chips"><span class="chip">Ответили <b>${G.turn}</b> из ${G.players.length}</span></div>
     </div>
     <button class="btn team big ${tc(G.turn%2)}" data-act="m-show">Показать тему</button>
     ${G.turn === 0 ? `<button class="btn quiet" data-act="m-newq">Другая тема</button>` : ""}`; }
     if(G.phase === "answer"){ const mine = me && mDone(me), none = !G.players.some(mDone); return `
     ${head("Совпадение")}${status}${top}
-    ${card}
-    ${!me ? `<div class="muted" style="text-align:center">Ты зайдёшь в игру со следующего раунда</div>` : mine ? `
-      <div class="panel col" style="padding:var(--s4);gap:var(--s1)"><div class="eyebrow">Твой ответ</div><b style="font-size:var(--t-l)">${me.ans ? esc(me.ans) : "— не знаю"}</b>
+    ${!me ? `${card}<div class="muted" style="text-align:center">Ты зайдёшь в игру со следующего раунда</div>` : mine ? `${card}
+      <div class="panel col" style="padding:var(--s4);gap:var(--s1)"><div class="eyebrow">Твои ответы</div><b style="font-size:18px;overflow-wrap:anywhere">${me.ans && me.ans.length ? me.ans.map(esc).join(", ") : "— ни одного"}</b>
       <div class="muted" id="m-wait">${mWaitText(G)}</div>
       <div class="chips" style="justify-content:flex-start">${G.players.map(p=>`<span class="chip">${mDone(p) ? "<b>" + esc(p.name) + "</b>" : esc(p.name) + (p.on ? " думает" : " не в сети")}</span>`).join("")}</div></div>` : `
       ${field("Ответить")}<div class="muted" id="m-wait" style="text-align:center">${mWaitText(G)}</div>`}
@@ -867,12 +883,12 @@ Object.assign(V, {
     ${host && none ? `<button class="btn quiet" data-act="m-newq">Другая тема</button>` : ""}`; }
     if(G.phase === "reveal"){ const gs = G.groups || [], silent = G.players.filter(p => !gs.some(g => g.ids.includes(p.id))), last = G.r >= G.total - 1; return `
     ${head("Совпадение")}${status}
-    <div class="col" style="gap:var(--s1)"><div class="eyebrow">Раунд ${G.r+1} из ${G.total}</div><h2 class="h-l">${esc(G.q)}</h2>
-      <div class="muted">${host ? "Похожие ответы можно объединить: нажми на один, потом на другой" : gs.some(g => g.ids.length > 1) ? "Совпавшие получают очки" : "Никто не совпал"}</div></div>
+    <div class="col" style="gap:var(--s1)"><div class="eyebrow">Раунд ${G.r+1} из ${G.total} · ${T.name}${dbl ? " · очки ×2" : ""}</div><h2 class="h-l">${esc(G.q)}</h2>
+      <div class="muted">${T.rule}${host ? ". Похожие ответы объединяются: нажми на один, потом на другой" : ""}</div></div>
     <div class="list grow scroll">
-      ${gs.map((g,i)=>`<${host ? "button" : "div"} class="item gi ${g.ids.length > 1 ? "hit" : ""}" ${host ? `data-act="m-merge" data-i="${i}"` : ""} aria-pressed="${host ? i === mSel : g.ids.length > 1}"><span><b>${esc(g.text)}</b><i>${names(g.ids)}</i></span><em>${g.ids.length > 1 ? "+" + (g.ids.length-1) + (g.ids.length > 2 ? " каждому" : "") : "один"}</em></${host ? "button" : "div"}>`).join("")}
-      ${silent.length ? `<div class="muted" style="padding:var(--s2) var(--s4)">Без ответа: ${silent.map(p => esc(p.name)).join(", ")}</div>` : ""}
-      <div class="chips" style="justify-content:flex-start;padding:var(--s2) var(--s1)">${board(true).map(x=>`<span class="chip">${esc(x.p.name)} <b>${x.s}</b></span>`).join("")}</div>
+      <div class="chips" style="justify-content:flex-start;padding:var(--s1)">${board(true).map(x=>`<span class="chip">${esc(x.p.name)} <b>${x.s}</b>${mPts(G, x.p.id) ? ` <span style="color:var(--pos)">+${mPts(G, x.p.id)}</span>` : ""}</span>`).join("")}</div>
+      ${gs.map((g,i)=>{ const k = mGPts(G, g); return `<${host ? "button" : "div"} class="item gi ${k ? "hit" : ""}" ${host ? `data-act="m-merge" data-i="${i}"` : ""} aria-pressed="${host ? i === mSel : k > 0}"><span><b>${esc(g.text)}</b><i>${names(g.ids)}</i></span><em>${k ? "+" + k + (g.ids.length > 1 ? " каждому" : "") : g.ids.length > 1 ? "совпали" : "один"}</em></${host ? "button" : "div"}>`; }).join("")}
+      ${silent.length ? `<div class="muted" style="padding:var(--s2) var(--s4)">Без ответов: ${silent.map(p => esc(p.name)).join(", ")}</div>` : ""}
     </div>
     ${host ? `<button class="btn primary big" data-act="m-next">${last ? "К итогам" : "Следующий раунд"}</button>${G.merged ? `<button class="btn quiet" data-act="m-unmerge">Отменить объединения</button>` : ""}`
            : `<div class="muted" style="text-align:center">Ждём ведущего</div>`}`; }
@@ -1041,19 +1057,19 @@ const X = {   // actions of the party games; each one redraws the screen
   "most-next"(){ S.x.most.cur = nextFrom(MOST, S.x.most.used); sfx.tap(); },
   "match-n"(b){ const m = mx(); m.n = Math.min(M_MAX, Math.max(2, m.n + +b.dataset.d)); },
   "m-mode"(b){ const m = mx(); if(!m.G){ m.mode = b.dataset.v === "net" ? "net" : "local"; mErr = ""; } },
-  "m-start-local"(){ const m = mx(); unlockAudio(); mClose(); m.mode = "local"; mNewGame([...Array(m.n).keys()].map(i => ({id:"l"+i, name:mClean(m.names[i], 14) || ("Игрок " + (i+1))}))); mDraft = ""; S.screen = "match-play"; sfx.go(); },
+  "m-start-local"(){ const m = mx(); unlockAudio(); mClose(); m.mode = "local"; mNewGame([...Array(m.n).keys()].map(i => ({id:"l"+i, name:mClean(m.names[i], 14) || ("Игрок " + (i+1))}))); mDraft = ["","","","",""]; S.screen = "match-play"; sfx.go(); },
   "m-create"(){ const m = mx(); unlockAudio(); if(!mClean(m.me, 14)){ mErr = "Сначала введи своё имя"; return; } mErr = ""; mHost(true); },
   "m-join"(){ const m = mx(); unlockAudio(); if(!mClean(m.me, 14)){ mErr = "Сначала введи своё имя"; return; } if(!/^\d{4}$/.test(m.code)){ mErr = "Код комнаты — 4 цифры, спроси у ведущего"; return; } mErr = ""; m.G = null; mJoin(); },
   "m-resume"(){ unlockAudio(); mResume(); },
   "m-leave"(){ mLeave(); },
-  "m-show"(){ const G = mx().G; if(G && mx().mode === "local" && G.phase === "answer"){ G.show = true; mDraft = ""; } },
+  "m-show"(){ const G = mx().G; if(G && mx().mode === "local" && G.phase === "answer"){ G.show = true; mDraft = ["","","","",""]; } },
   "m-newq"(){ const m = mx(), G = m.G; if(G && mIsHost() && G.phase === "answer" && !G.players.some(p => p.ans != null)){ G.q = nextFrom(MATCH_Q, m.used); sfx.skip(); mPush(); } },
-  "m-submit"(){ const t = mClean(mDraft, 24); if(t) mSend(t); },
-  "m-pass"(){ mSend(""); },
+  "m-submit"(){ const l = mList(mDraft); if(l.length) mSend(l); },
+  "m-pass"(){ mSend([]); },
   "m-reveal"(){ if(mx().mode === "host"){ mReveal(); mPush(); } },
   "m-merge"(b){ const G = mx().G, i = +b.dataset.i; if(!G || !mIsHost() || G.phase !== "reveal" || !G.groups[i]) return;
     if(mSel < 0 || !G.groups[mSel]) mSel = i; else if(mSel === i) mSel = -1;
-    else { G.groups[mSel].ids.push(...G.groups[i].ids); G.groups.splice(i, 1); G.groups.sort((a,b) => b.ids.length - a.ids.length); G.merged = true; mSel = -1; sfx.ok(); mPush(); } },
+    else { G.groups[i].ids.forEach(id => { if(!G.groups[mSel].ids.includes(id)) G.groups[mSel].ids.push(id); }); G.groups.splice(i, 1); G.groups.sort((a,b) => b.ids.length - a.ids.length); G.merged = true; mSel = -1; sfx.ok(); mPush(); } },
   "m-unmerge"(){ const G = mx().G; if(G && mIsHost() && G.phase === "reveal"){ G.groups = mGroups(G).sort((a,b) => b.ids.length - a.ids.length); G.merged = false; mSel = -1; mPush(); } },
   "m-next"(){ if(!mIsHost() || Date.now() - drawAt < 500) return; mNext(); if(mx().G) mx().G.merged = false; mPush(); },
   "m-begin"(){ const G = mx().G; if(G && mx().mode === "host" && G.phase === "lobby" && G.players.length > 1){ mRound(); sfx.go(); mPush(); } },
@@ -1070,7 +1086,7 @@ function whoMark(ok){
 app.addEventListener("input", e => {
   const d = e.target.dataset;
   if(d.mn !== undefined){ S.x.match.names[+d.mn] = e.target.value; save(); return; }
-  if(d.mf === "ans"){ mDraft = e.target.value; return; }
+  if(d.mf === "ans"){ mDraft[+d.i] = e.target.value; return; }
   if(d.mf === "me"){ S.x.match.me = e.target.value; save(); return; }
   if(d.mf === "code"){ const v = e.target.value.replace(/\D/g, "").slice(0, 4); if(v !== e.target.value) e.target.value = v; S.x.match.code = v; save(); return; }
   if(d.t === undefined) return;
@@ -1083,7 +1099,8 @@ app.addEventListener("input", e => {
 });
 app.addEventListener("keydown", e => {   // Enter in a field of the matching game presses its button
   if(e.key !== "Enter") return;
-  const act = e.target.id === "m-ans" ? "m-submit" : e.target.id === "m-code" ? "m-join" : e.target.id === "m-me" ? "" : null;
+  if(e.target.dataset.mf === "ans" && +e.target.dataset.i < 4){ e.preventDefault(); const nx = document.getElementById("m-a" + (+e.target.dataset.i + 1)); if(nx) nx.focus(); return; }
+  const act = e.target.dataset.mf === "ans" ? "m-submit" : e.target.id === "m-code" ? "m-join" : e.target.id === "m-me" ? "" : null;
   if(act === null) return; e.preventDefault(); e.target.blur();
   const b = act && app.querySelector(`[data-act="${act}"]`); if(b) b.click();
 });
@@ -1154,10 +1171,10 @@ function start(data){
     if(!Array.isArray(m.names)) m.names = []; m.names = [...Array(12).keys()].map(i => typeof m.names[i] === "string" ? m.names[i] : "");
     ["me","code","pid"].forEach(k => { if(typeof m[k] !== "string") m[k] = ""; }); if(!Array.isArray(m.used)) m.used = [];
     const ok = G && typeof G === "object" && ["lobby","answer","reveal","end"].includes(G.phase) && Array.isArray(G.players) && G.players.length && G.players.length <= M_MAX
-      && G.players.every(p => p && typeof p.id === "string" && typeof p.name === "string" && typeof p.score === "number") && typeof G.q === "string" && G.r >= 0 && G.total > 0
+      && G.players.every(p => p && typeof p.id === "string" && typeof p.name === "string" && typeof p.score === "number" && (p.ans == null || Array.isArray(p.ans))) && typeof G.q === "string" && (G.phase === "lobby" || M_TYPES[G.type]) && G.r >= 0 && G.total > 0
       && (G.phase !== "reveal" || Array.isArray(G.groups)) && (m.mode !== "local" || G.phase !== "answer" || (G.turn >= 0 && G.turn < G.players.length));
     if(!ok){ m.G = null; if(m.mode === "host" || m.mode === "join") m.mode = "net"; }
-    mClose(); mDraft = ""; mSel = -1;
+    mClose(); mDraft = ["","","","",""]; mSel = -1;
     if(/^match-/.test(S.screen)){ if(S.screen === "match-play" && m.G) mResume(); else S.screen = "match-setup"; }
     else if(m.G && m.mode === "join") m.G = null; }
   if(S.cfg.first !== 1) S.cfg.first = 0;
