@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Шляпа для компании</title>
+<meta name="claude:search" content="Сборник игр для компании на русском: Шляпа, Шпион, Кто я?, Крокодил, Правда или действие, Кто из нас? и Совпадение. Игроки объясняют слова на время, ищут шпиона и тайно отвечают на общую тему; играть можно с одного телефона по кругу. Тёмный интерфейс с кремовыми карточками слов. Party games, hat game, word guessing.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -175,6 +176,12 @@ svg.ic{display:block;width:18px;height:18px;fill:none;stroke:currentColor;stroke
 .item[aria-pressed="true"]{background:var(--raised);color:var(--text);box-shadow:var(--edge),var(--top)}
 .item[aria-pressed="true"] em{color:var(--pos)}
 
+.item.gi{min-height:56px;padding:var(--s2) var(--s4);font-size:var(--t-m)}
+.item.gi span{display:flex;flex-direction:column;gap:2px;min-width:0}
+.item.gi b{font-weight:600;font-size:18px;color:var(--text);overflow-wrap:anywhere}
+.item.gi i{font:400 var(--t-xs)/16px var(--ui);font-style:normal;color:var(--text-2)}
+.item.gi.hit em{color:var(--pos)}
+.item.gi[data-act][aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--accent)}
 /* final */
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;table-layout:fixed}
 th:not(:first-child){width:36px}th:last-child{width:56px}
@@ -220,7 +227,7 @@ function fresh(){
     cfg:{words:50,time:60,rounds:3,first:0,level:1,sound:1,steal:1},
     all:[],used:[],hat:[],round:0,team:0,pIdx:[0,0],ord:[[],[]],log:[],cur:null,msLeft:0,paused:false,confirm:false,why:"",carry:0,bonus:0};
 }
-const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const tName = t => esc(S.teams[t].name.trim() || ("Команда " + (t+1)));
 const pName = (t,i) => esc(S.teams[t].players[i].trim() || ("Игрок " + (i+1)));
 const who = t => { const i = (S.ord[t] || [])[S.pIdx[t]]; return i >= 0 && i < S.teams[t].players.length ? i : S.pIdx[t] % S.teams[t].players.length; };   // whose turn it is in team t
@@ -550,7 +557,7 @@ function render(){
   app.innerHTML = V[S.screen]();
   if(S.screen !== shown){ shown = S.screen; app.classList.remove("enter"); void app.offsetWidth; app.classList.add("enter"); }   // animate only a change of screen
   else app.classList.remove("enter");
-  if(HAT_PLAY.includes(S.screen) || S.screen === "match-play" || S.screen === "match-res") lockOn(); else if(S.screen === "setup" || S.screen === "final") lockOff();
+  if(HAT_PLAY.includes(S.screen) || S.screen === "match-play") lockOn(); else if(S.screen === "setup" || S.screen === "final") lockOff();
   if(S.screen==="turn") paintTimer(); fit(); save();
 }
 try{ document.fonts.ready.then(fit); }catch(e){}
@@ -574,7 +581,7 @@ const GAMES = [
   {id:"croc",      name:"Крокодил",            about:"Покажи слово жестами, без единого звука.",                         who:"от 3 игроков"},
   {id:"tod",       name:"Правда или действие", about:"Честный ответ или смешное задание.",                               who:"от 3 игроков"},
   {id:"most",      name:"Кто из нас?",         about:"На счёт три все показывают на того, кто скорее всего…",            who:"от 3 игроков"},
-  {id:"match-setup", name:"Совпадение",        about:"На счёт три двое говорят первое, что пришло в голову. Совпало — очко.", who:"2–12 игроков · парами"}
+  {id:"match-setup", name:"Совпадение", about:"Все тайно отвечают на одну тему. Совпал с другими — получаешь очки.", who:"2–12 игроков · можно с разных телефонов"}
 ];
 function freshX(){
   return {spy:{n:6,spies:1,min:8,blind:1,loc2:"",usedP:[],i:0,show:false,loc:"",who:[],end:0,first:0,over:false,ask:false,used:[]},
@@ -582,7 +589,7 @@ function freshX(){
           croc:{cur:"",show:false,n:0,used:[]},
           tod:{kind:"",cur:"",used:[]},
           most:{cur:"",used:[]},
-          match:{n:4,names:Array(12).fill(""),per:5,k:2,plan:[],score:[],pi:0,qi:0,cur:"",phase:"read",count:3,used:[]}};
+          match:{mode:"local",n:4,names:Array(12).fill(""),rounds:8,me:"",code:"",pid:"",G:null,used:[]}};
 }
 function nextFrom(list, used){   // a random item not shown yet; the list starts over when it runs out
   let pool = list.filter(w => !used.includes(w));
@@ -600,46 +607,167 @@ function spyDeal(){
   s.who = shuffle([...Array(s.n).keys()]).slice(0, Math.min(s.spies, s.n - 2)).sort((a,b)=>a-b);
   s.i = 0; s.show = false; s.over = false; s.ask = false; S.screen = "spy-pass";
 }
-let xCountId = null, mCountId = null;
-const mName = i => esc((S.x.match.names[i] || "").trim() || ("Игрок " + (i+1)));
-const mRounds = (n, k) => Math.min(k, n % 2 ? n : n - 1);   // how many times the pairs can change before they repeat
-const mPairs = (n, k) => mRounds(n, k) * Math.floor(n / 2);
-function matchPlan(n, k){   // round-robin: in each round everybody plays once (with an odd number one player rests), pairs never repeat
-  const ids = shuffle([...Array(n).keys()]), out = [];
-  if(n % 2) ids.push(-1);
-  for(let r = 0; r < mRounds(n, k); r++){
-    const round = [];
-    for(let i = 0; i < ids.length/2; i++){ const a = ids[i], b = ids[ids.length-1-i]; if(a >= 0 && b >= 0) round.push(rnd(2) ? [a,b] : [b,a]); }
-    out.push(...shuffle(round));
-    ids.splice(1, 0, ids.pop());
+let xCountId = null;
+/* ---------- Совпадение: everyone for themselves, on one phone or each on their own ---------- */
+const SITE = "din-mukhammed.github.io/shlyapa";
+const M_MAX = 12, M_PREFIX = "shlyapa-sovp-";
+let mT = null, mNet = {st:"idle"}, mDraft = "", mSel = -1, mBeat = null, mRetry = null, mLast = 0;
+const mx = () => S.x.match;
+const mNorm = s => String(s).toLowerCase().replace(/ё/g,"е").replace(/[^a-zа-я0-9]+/g," ").trim();
+const mClean = (s, n) => String(s == null ? "" : s).replace(/\s+/g," ").trim().slice(0, n);
+const mIsHost = () => mx().mode !== "join";
+const mMe = () => { const m = mx(), G = m.G; return G ? G.players.find(p => p.id === (m.mode === "local" ? (G.players[G.turn] || {}).id : m.pid)) : null; };
+const mDone = p => p.done !== undefined ? p.done : p.ans != null;
+function mPts(G, id){ const g = (G.groups || []).find(g => g.ids.includes(id)); return g ? g.ids.length - 1 : 0; }
+function mNewGame(players){
+  const m = mx();
+  m.G = {phase: m.mode === "local" ? "answer" : "lobby", r:0, total:m.rounds, q:"", turn:0, show:false, groups:null,
+         players: players.map(p => ({id:p.id, name:p.name, score:0, ans:null, on:true}))};
+  if(m.mode === "local") m.G.q = nextFrom(MATCH_Q, m.used);
+}
+function mRound(){ const m = mx(), G = m.G; G.phase = "answer"; G.q = nextFrom(MATCH_Q, m.used); G.turn = 0; G.show = false; G.groups = null; G.players.forEach(p => p.ans = null); mDraft = ""; mSel = -1; }
+function mGroups(G){   // the same answer, whatever its case and punctuation, is one group
+  const map = new Map();
+  G.players.forEach(p => { const k = mNorm(p.ans || ""); if(!k) return; if(!map.has(k)) map.set(k, {text:p.ans, ids:[]}); map.get(k).ids.push(p.id); });
+  return [...map.values()];
+}
+function mReveal(){ const G = mx().G; if(!G || G.phase !== "answer") return; G.players.forEach(p => { if(p.ans == null) p.ans = ""; }); G.groups = mGroups(G).sort((a,b) => b.ids.length - a.ids.length); G.merged = false; G.phase = "reveal"; mSel = -1; drawAt = Date.now(); sfx.round(); }
+function mAnswer(id, text){   // host side: one answer per player per round
+  const G = mx().G; if(!G || G.phase !== "answer") return;
+  const p = G.players.find(p => p.id === id); if(!p || p.ans != null) return;
+  p.ans = mClean(text, 24);
+  if(mx().mode === "local"){ G.turn++; G.show = false; if(G.turn >= G.players.length) mReveal(); }
+  else if(G.players.filter(p => p.on).every(p => p.ans != null)) mReveal();
+}
+function mNext(){
+  const G = mx().G; if(!G || G.phase !== "reveal") return;
+  G.players.forEach(p => p.score += mPts(G, p.id)); G.r++;
+  if(G.r >= G.total){ G.phase = "end"; G.groups = null; sfx.win(); } else { mRound(); sfx.tap(); }
+}
+/* --- transport: PeerJS on the open web, a BroadcastChannel stand-in for tests --- */
+function mLoadPeer(){
+  return new Promise((ok, no) => {
+    if(window.Peer) return ok();
+    const s = document.createElement("script"); s.src = "https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js";
+    s.onload = () => window.Peer ? ok() : no(); s.onerror = no; document.head.appendChild(s);
+    setTimeout(no, 12000);
+  });
+}
+function mHostT(code, h){
+  if(window.__mockNet){
+    const bc = new BroadcastChannel(M_PREFIX + code), cids = new Set(), n = Math.random(); let dead = false;
+    bc.onmessage = e => { const d = e.data; if(dead || !d) return;
+      if(d.k === "probe"){ if(d.n !== n) bc.postMessage({k:"taken", n:d.n}); }
+      else if(d.k === "hello"){ cids.add(d.c); bc.postMessage({k:"welcome", c:d.c}); }
+      else if(d.k === "up" && cids.has(d.c)) h.onMsg(d.c, d.m);
+      else if(d.k === "bye"){ cids.delete(d.c); h.onGone(d.c); } };
+    let taken = false;
+    const probe = new BroadcastChannel(M_PREFIX + code); probe.onmessage = e => { if(e.data && e.data.k === "taken" && e.data.n === n) taken = true; };
+    probe.postMessage({k:"probe", n});
+    setTimeout(() => { probe.close(); if(dead) return; if(taken) h.onTaken(); else { bc.postMessage({k:"boot"}); h.onOpen(); } }, 150);
+    return {send:(c,m) => bc.postMessage({k:"down", c, m}), close(){ dead = true; bc.close(); }};
   }
-  return out;
+  let peer = null, dead = false; const conns = new Map();
+  mLoadPeer().then(() => {
+    if(dead) return;
+    peer = new Peer(M_PREFIX + code);
+    peer.on("open", () => h.onOpen());
+    peer.on("connection", c => { conns.set(c.peer, c);
+      c.on("data", m => h.onMsg(c.peer, m)); c.on("close", () => { if(conns.get(c.peer) === c){ conns.delete(c.peer); h.onGone(c.peer); } }); c.on("error", () => {}); });
+    peer.on("disconnected", () => { if(!dead) try{ peer.reconnect(); }catch(e){} });
+    peer.on("error", e => { if(e && e.type === "unavailable-id") h.onTaken(); else if(e && e.type !== "peer-unavailable") h.onError(); });
+  }).catch(() => { if(!dead) h.onError(true); });
+  return {send(c,m){ const k = conns.get(c); if(k && k.open) try{ k.send(m); }catch(e){} }, close(){ dead = true; try{ peer && peer.destroy(); }catch(e){} }};
 }
-function matchStop(){ clearInterval(mCountId); mCountId = null; if(S.x.match.phase === "count") S.x.match.phase = "read"; }
-function matchDeal(){
-  const m = S.x.match; matchStop();
-  m.plan = matchPlan(m.n, m.k); m.score = m.plan.map(() => 0); m.pi = 0; m.qi = 0; m.phase = "read";
-  m.cur = nextFrom(MATCH_Q, m.used); S.screen = "match-play";
+function mJoinT(code, h){
+  if(window.__mockNet){
+    const bc = new BroadcastChannel(M_PREFIX + code), c = "c" + Math.random().toString(36).slice(2); let ok = false, dead = false;
+    bc.onmessage = e => { const d = e.data; if(dead || !d) return; if(d.k === "boot" && ok){ h.onClose(); return; } if(d.c !== c) return; if(d.k === "welcome"){ ok = true; h.onOpen(); } else if(d.k === "down") h.onMsg(d.m); };
+    bc.postMessage({k:"hello", c}); setTimeout(() => { if(!ok && !dead) h.onMissing(); }, 400);
+    return {send:m => bc.postMessage({k:"up", c, m}), close(){ if(!dead) bc.postMessage({k:"bye", c}); dead = true; bc.close(); }};
+  }
+  let peer = null, conn = null, dead = false;
+  mLoadPeer().then(() => {
+    if(dead) return;
+    peer = new Peer();
+    peer.on("open", () => { conn = peer.connect(M_PREFIX + code, {reliable:true});
+      conn.on("open", () => h.onOpen()); conn.on("data", m => h.onMsg(m)); conn.on("close", () => { if(!dead) h.onClose(); }); conn.on("error", () => { if(!dead) h.onClose(); }); });
+    peer.on("error", e => { if(dead) return; e && e.type === "peer-unavailable" ? h.onMissing() : h.onClose(); });
+    peer.on("disconnected", () => { if(!dead) h.onClose(); });
+  }).catch(() => { if(!dead) h.onError(true); });
+  return {send(m){ if(conn && conn.open) try{ conn.send(m); }catch(e){} }, close(){ dead = true; try{ peer && peer.destroy(); }catch(e){} }};
 }
-function matchCount(){   // 3, 2, 1, and both speak at once
-  const m = S.x.match; if(m.phase !== "read" || Date.now() - drawAt < 500) return;   // a double tap on the verdict must not start the next count
-  clearInterval(mCountId); m.phase = "count"; m.count = 3; sfx.count();
-  mCountId = setInterval(() => {
-    if(S.screen !== "match-play"){ matchStop(); return; }
-    m.count--;
-    if(m.count > 0){ sfx.count(); render(); return; }
-    clearInterval(mCountId); mCountId = null; m.phase = "say"; drawAt = Date.now(); sfx.go(); buzz(60); render();
-  }, 800);
+/* --- room --- */
+const mCid = {};   // connection id -> player id, on the host
+function mViewFor(id){   // what one player may know: nobody's answers until the reveal
+  const G = mx().G, hide = G.phase === "answer";
+  return {t:"state", code:mx().code, G:{phase:G.phase, r:G.r, total:G.total, q:G.q, groups:G.groups,
+    players:G.players.map(p => ({id:p.id, name:p.name, score:p.score, on:p.on, done:p.ans != null, ans: hide && p.id !== id ? null : p.ans}))}};
 }
-function matchMark(ok){
-  const m = S.x.match; if(m.phase !== "say" || Date.now() - drawAt < 500) return false;   // nobody has spoken yet half a second in
-  if(ok){ m.score[m.pi]++; flash("ok"); buzz(30); sfx.ok3(); } else { flash("skip"); sfx.skip(); }
-  m.qi++; m.phase = "read"; drawAt = Date.now();
-  if(m.qi >= m.per){ S.screen = m.pi >= m.plan.length - 1 ? "match-end" : "match-res"; if(S.screen === "match-end"){ lockOff(); sfx.win(); } }
-  else m.cur = nextFrom(MATCH_Q, m.used);
-  return true;
+function mPush(){ if(!mT || mx().mode !== "host" || !mx().G) return; for(const c in mCid) mT.send(c, mViewFor(mCid[c])); }
+function mHostMsg(c, d){
+  const m = mx(), G = m.G; if(!G || !d || typeof d !== "object") return;
+  if(d.t === "join"){
+    const id = mClean(d.id, 24), name = mClean(d.name, 14); if(!id || !name) return;
+    let p = G.players.find(p => p.id === id);
+    if(!p){ if(G.players.length >= M_MAX){ mT.send(c, {t:"full"}); return; } p = {id, name, score:0, ans:null, on:true}; G.players.push(p); sfx.tap(); }
+    for(const k in mCid) if(mCid[k] === id) delete mCid[k];
+    p.on = true; p.name = name; mCid[c] = id;
+  } else if(d.t === "ans" && mCid[c]) mAnswer(mCid[c], typeof d.text === "string" ? d.text : "");
+  else return;
+  mPush(); mSync();
 }
-const matchVerdict = (k, n) => k === n ? "Одна голова на двоих" : k/n >= .6 ? "Почти телепатия" : k/n >= .3 ? "Иногда на одной волне" : k ? "Совпали случайно" : "Вы точно знакомы?";
+function mSync(){   // redraw without wiping a half-typed answer
+  save(); if(!S.screen.startsWith("match-")) return;
+  const el = document.activeElement, w = document.getElementById("m-wait"), G = mx().G;
+  if(el && el.id === "m-ans" && G && G.phase === "answer" && w){ w.textContent = mWaitText(G); return; }
+  render();
+}
+const mWaitText = G => { const on = G.players.filter(p => p.on), d = on.filter(mDone).length; return "Ответили " + d + " из " + on.length; };
+function mClose(){ clearInterval(mBeat); mBeat = null; clearTimeout(mRetry); mRetry = null; if(mT){ try{ mT.close(); }catch(e){} mT = null; } for(const k in mCid) delete mCid[k]; mNet = {st:"idle"}; }
+function mHost(fresh){
+  const m = mx(); mClose(); m.mode = "host";
+  if(fresh){ m.code = String(1000 + rnd(9000)); m.pid = m.pid || ("p" + Math.random().toString(36).slice(2, 10)); mNewGame([{id:m.pid, name:mClean(m.me, 14)}]); }
+  mNet = {st:"connecting"}; S.screen = "match-play";
+  mT = mHostT(m.code, {
+    onOpen(){ mNet = {st:"open"}; mSync(); },
+    onTaken(){ if(fresh && m.G && m.G.phase === "lobby" && m.G.players.length === 1){ mHost(true); render(); } else { mNet = {st:"error", msg:"Комната с этим кодом уже открыта на другом телефоне"}; mSync(); } },
+    onMsg: mHostMsg,
+    onGone(c){ const p = m.G && m.G.players.find(p => p.id === mCid[c]); delete mCid[c]; if(p){ p.on = false; if(m.G.phase === "answer" && m.G.players.filter(p => p.on).every(p => p.ans != null) && m.G.players.some(p => p.ans != null)) mReveal(); mPush(); mSync(); } },
+    onError(lib){ mNet = {st:"error", msg: lib ? "Нет связи с сервером комнат. С разных телефонов игра работает только на сайте " + SITE : "Связь прервалась, пробую снова"}; mSync(); if(!lib){ clearTimeout(mRetry); mRetry = setTimeout(() => { if(mx().mode === "host" && mx().G) { mHost(false); render(); } }, 4000); } }
+  });
+  clearInterval(mBeat); mBeat = setInterval(mPush, 4000);
+}
+function mJoin(){
+  const m = mx(); mClose(); m.mode = "join"; m.pid = m.pid || ("p" + Math.random().toString(36).slice(2, 10));
+  mNet = {st:"connecting"}; S.screen = "match-play"; mLast = Date.now();
+  const again = () => { clearTimeout(mRetry); mRetry = setTimeout(() => { if(mx().mode === "join" && S.screen === "match-play") { mJoin(); render(); } }, 3000); };
+  mT = mJoinT(m.code, {
+    onOpen(){ mNet = {st:"open"}; mT.send({t:"join", id:m.pid, name:mClean(m.me, 14)}); mSync(); },
+    onMsg(d){ if(!d || typeof d !== "object") return; mLast = Date.now();
+      if(d.t === "closed"){ mLeave(); mErr = "Ведущий закрыл комнату"; render(); return; }
+      if(d.t === "full"){ mNet = {st:"error", msg:"В комнате уже 12 игроков"}; m.G = null; mSync(); return; }
+      if(d.t !== "state" || !d.G || !Array.isArray(d.G.players)) return;
+      const old = m.G, G = d.G; m.G = G; mNet = {st:"open"};
+      if(!old || old.phase !== G.phase || old.r !== G.r){ if(G.phase === "answer"){ mDraft = ""; sfx.go(); } else if(G.phase === "reveal") sfx.round(); else if(G.phase === "end") sfx.win(); render(); save(); }
+      else mSync(); },
+    onClose(){ mNet = {st:"lost"}; mSync(); again(); },
+    onMissing(){ if(m.G){ mNet = {st:"lost"}; again(); } else mNet = {st:"error", msg:"Комната " + m.code + " не найдена. Проверь код и что ведущий не закрыл игру"}; mSync(); },
+    onError(){ mNet = {st:"error", msg:"Нет связи с сервером комнат. С разных телефонов игра работает только на сайте " + SITE}; mSync(); }
+  });
+  clearInterval(mBeat); mBeat = setInterval(() => { if(mNet.st === "open" && Date.now() - mLast > 13000){ mNet = {st:"lost"}; mSync(); mJoin(); } }, 3000);
+}
+function mResume(){ const m = mx(); if(!m.G) return false; S.screen = "match-play"; if(m.mode === "host"){ if(!mT) mHost(false); } else if(m.mode === "join") mJoin(); return true; }
+function mLeave(){ const m = mx(); if(m.mode === "host" && mT) for(const c in mCid) mT.send(c, {t:"closed"});   // tell the guests before the room goes
+  mClose(); m.G = null; m.mode = m.mode === "local" ? "local" : "net"; mDraft = ""; mSel = -1; S.screen = "match-setup"; }
+let mErr = "";
+function mSend(text){   // my answer for this round: straight into the game on the host, over the wire from a guest
+  const m = mx(), G = m.G, me = mMe(); if(!G || G.phase !== "answer" || !me || mDone(me)) return;
+  if(m.mode === "local" && !G.show) return;
+  if(m.mode === "join"){ if(mNet.st !== "open" || !mT) return; mT.send({t:"ans", text}); me.done = true; me.ans = text; }
+  else { mAnswer(me.id, text); mPush(); }
+  mDraft = ""; sfx.tap();
+}
 function whoStart(){   // 3, 2, 1, then the clock starts
   const w = S.x.who; clearInterval(xCountId);
   w.count = 3; w.log = []; S.screen = "who-count"; render(); sfx.count(); lockOn();
@@ -668,60 +796,94 @@ setInterval(() => {   // one clock for the timed party games
 }, 250);
 
 Object.assign(V, {
-  "match-setup": () => { const m = S.x.match, P = mPairs(m.n, m.k), mins = Math.max(1, Math.round(P * m.per * 15 / 60)); return `
+  "match-setup": () => { const m = mx(), net = m.mode !== "local"; return `
     ${head("Совпадение")}
     <div class="col grow scroll">
-      <div class="rule">Играют по двое. Телефон показывает тему, на счёт три оба вслух называют первое, что пришло в голову. Сказали одно и то же — очко паре. Потом пары меняются. Побеждает самая дружная пара.</div>
+      <div class="rule">Каждый сам за себя. Все тайно отвечают на одну тему. Совпал с кем-то — получаешь очко за каждого, кто написал то же самое. Думай не о себе, а о том, что напишут остальные.</div>
+      ${m.G ? `<div class="panel col" style="padding:var(--s4)"><b>Игра не закончена</b>
+          <div class="row"><button class="btn primary" data-act="m-resume">Вернуться</button><button class="btn quiet" data-act="m-leave">Закончить её</button></div></div>` : `
+      <div class="seg">${[["local","Один телефон"],["net","У каждого свой"]].map(([v,l])=>`<button class="nm" data-act="m-mode" data-v="${v}" aria-pressed="${net === (v==="net")}">${l}</button>`).join("")}</div>
+      ${net ? `
+      <div class="card"><div class="tn"><b>Твоё имя</b></div>
+        <input id="m-me" data-mf="me" value="${esc(m.me)}" placeholder="Как тебя зовут" maxlength="14" autocomplete="off"></div>
+      <div class="panel"><div class="opt"><span class="muted">Раундов</span>${xseg("match","rounds",[5,8,12])}</div></div>
+      <button class="btn primary big" data-act="m-create">Создать комнату</button>
+      <div class="card"><div class="tn"><b>Или войти по коду</b></div>
+        <div class="row"><input id="m-code" data-mf="code" value="${esc(m.code)}" placeholder="4 цифры" inputmode="numeric" maxlength="4" autocomplete="off" style="flex:1">
+        <button class="btn" data-act="m-join" style="flex:0 0 104px">Войти</button></div></div>
+      ${mErr ? `<div class="rule" style="color:var(--neg)" role="alert">${esc(mErr)}</div>` : ""}
+      <div class="rule">Один создаёт комнату, остальные открывают <b>${SITE}</b>, выбирают «Совпадение» и вводят её код. Нужен интернет на каждом телефоне.</div>` : `
       <div class="card">
         <div class="tn"><b style="flex:1">Игроки</b><div class="stp" role="group" aria-label="Сколько игроков">
           <button data-act="match-n" data-d="-1" aria-label="Меньше игроков" ${m.n<=2?"disabled":""}>${IC.minus}</button><b>${m.n}</b>
-          <button data-act="match-n" data-d="1" aria-label="Больше игроков" ${m.n>=12?"disabled":""}>${IC.plus}</button></div></div>
+          <button data-act="match-n" data-d="1" aria-label="Больше игроков" ${m.n>=M_MAX?"disabled":""}>${IC.plus}</button></div></div>
         <div class="grid2">${[...Array(m.n).keys()].map(i=>`<input id="mn-${i}" data-mn="${i}" value="${esc(m.names[i] || "")}" placeholder="Игрок ${i+1}" maxlength="14" aria-label="Игрок ${i+1}">`).join("")}</div>
       </div>
-      <div class="panel col" style="gap:var(--s2)">
-        <div class="opt"><span class="muted">Тем паре</span>${xseg("match","per",[3,5,7])}</div>
-        ${m.n > 2 ? `<div class="opt"><span class="muted">Смен пар</span>${xseg("match","k",[1,2,3])}</div>` : ""}
-      </div>
-      <div class="chips"><span class="chip">${m.n % 2 && m.n > 2 ? "В каждом круге один отдыхает · " : ""}Пар <b>${P}</b></span><span class="chip">Тем <b>${P * m.per}</b></span><span class="chip">Около <b>${mins} мин</b></span></div>
+      <div class="panel"><div class="opt"><span class="muted">Раундов</span>${xseg("match","rounds",[5,8,12])}</div></div>
+      <div class="rule">Телефон идёт по кругу: каждый тайно печатает ответ и передаёт дальше.</div>`}`}
     </div>
-    <button class="btn primary big" data-act="match-deal">Разбить на пары</button>`; },
+    ${!m.G && !net ? `<button class="btn primary big" data-act="m-start-local">Начать</button>` : ""}`; },
 
-  "match-play": () => { const m = S.x.match, pr = m.plan[m.pi] || [0,1], t = tc(m.pi % 2); return `
+  "match-play": () => { const m = mx(), G = m.G, host = mIsHost(), local = m.mode === "local", me = mMe();
+    const status = local ? "" : `<div class="eyebrow" style="text-align:center">Комната ${esc(m.code)}${mNet.st === "connecting" ? " · подключаюсь…" : mNet.st === "lost" ? " · связь потеряна, переподключаюсь…" : ""}</div>${mNet.st === "error" ? `<div class="rule" style="color:var(--neg)" role="alert">${esc(mNet.msg)}</div>` : ""}`;
+    if(!G) return `${head("Совпадение")}<div class="col grow center">${status}${mNet.st === "error" ? "" : `<h2 class="h-l">Ищу комнату</h2>`}</div><button class="btn quiet" data-act="m-leave">Назад</button>`;
+    const names = ids => ids.map(id => esc((G.players.find(p => p.id === id) || {}).name || "?")).join(", ");
+    const board = pend => G.players.map(p => ({p, s:p.score + (pend ? mPts(G, p.id) : 0)})).sort((a,b) => b.s - a.s);
+    if(G.phase === "lobby") return `
     ${head("Совпадение")}
-    <div class="col ${t}" style="gap:var(--s1);text-align:center">
-      <div class="eyebrow">Пара ${m.pi+1} из ${m.plan.length} · тема ${m.qi+1} из ${m.per}${m.score[m.pi] ? " · совпало " + m.score[m.pi] : ""}</div>
-      <h2 class="h-l" data-fit="">${mName(pr[0])} и ${mName(pr[1])}</h2>
+    <div class="col grow center scroll">
+      <div class="eyebrow">Код комнаты</div>
+      <div class="countno" style="font-size:96px">${esc(m.code)}</div>
+      ${mNet.st === "error" ? `<div class="rule" style="color:var(--neg)" role="alert">${esc(mNet.msg)}</div>` : `<div class="rule">Друзья открывают <b>${SITE}</b>, выбирают «Совпадение» → «У каждого свой» и вводят этот код.${mNet.st === "connecting" ? " Открываю комнату…" : ""}</div>`}
+      <div class="chips">${G.players.map(p=>`<span class="chip"><b>${esc(p.name)}</b>${p.on ? "" : " · не в сети"}</span>`).join("")}</div>
     </div>
-    ${m.phase === "count"
-      ? `<div class="col grow center ${t}"><div class="countno">${m.count}</div><div class="muted">не говорите раньше времени</div></div>`
-      : `<div class="slip ${m.phase === "read" ? "pop" : ""} ${t}"><small>${m.phase === "say" ? "говорите" : "назовите одно и то же"}</small><div class="cardtext" style="font-size:32px">${esc(m.cur)}</div><small>${m.phase === "say" ? "однокоренные слова считаются" : "молча придумайте по одному слову"}</small></div>`}
-    ${m.phase === "read"
-      ? `<button class="btn team huge ${t}" data-act="match-count">Раз, два, три</button>
-         <button class="btn quiet" data-act="match-skip">Другая тема</button>`
-      : m.phase === "say"
-      ? `<button class="btn team huge ${t}" data-act="match-yes">Совпало</button>
-         <div class="row"><button class="btn quiet" data-act="match-no">Не совпало</button><button class="btn quiet" data-act="match-redo">Переиграть</button></div>`
-      : ""}`; },
-
-  "match-res": () => { const m = S.x.match, pr = m.plan[m.pi], nx = m.plan[m.pi+1], k = m.score[m.pi]; return `
+    ${host ? (G.players.length > 1 ? `<button class="btn primary big" data-act="m-begin">Начать игру · ${G.players.length} ${plural(G.players.length,"игрок","игрока","игроков")}</button>` : `<div class="muted" style="text-align:center">Ждём хотя бы одного игрока</div>`)
+           : `<div class="muted" style="text-align:center">Ждём, когда ведущий начнёт</div>`}
+    <button class="btn quiet" data-act="m-leave">${host ? "Закрыть комнату" : "Выйти"}</button>`;
+    const top = `<div class="eyebrow" style="text-align:center">Раунд ${Math.min(G.r+1, G.total)} из ${G.total}</div>`;
+    const field = btn => `<div class="card"><input id="m-ans" data-mf="ans" value="${esc(mDraft)}" placeholder="Твой ответ" maxlength="24" autocomplete="off" autocapitalize="off" enterkeyhint="done"></div>
+      <button class="btn primary big" data-act="m-submit">${btn}</button><button class="btn quiet" data-act="m-pass">Не знаю</button>`;
+    const card = `<div class="slip pop" style="flex:none;min-height:104px;padding:24px 20px;gap:var(--s2)"><small>что напишут остальные?</small><div class="cardtext" style="font-size:26px">${esc(G.q)}</div></div>`;
+    if(G.phase === "answer" && local){ const p = G.players[G.turn]; return G.show ? `
+    ${head("Совпадение")}${top}
+    <div class="eyebrow" style="text-align:center">Отвечает ${esc(p.name)}</div>
+    ${card}${field(G.turn === G.players.length - 1 ? "Готово, раскрыть ответы" : "Готово, передать дальше")}` : `
     ${head("Совпадение")}
-    <div class="col grow center ${tc(m.pi % 2)}">
-      <div class="eyebrow">${mName(pr[0])} и ${mName(pr[1])}</div>
-      <h2 class="roundno">${k} из ${m.per}<br><span>${matchVerdict(k, m.per)}</span></h2>
-      <div class="ticket ${tc((m.pi+1) % 2)}"><div class="muted">Дальше играют</div><h2 class="h-l" data-fit="">${mName(nx[0])} и ${mName(nx[1])}</h2><div class="muted">пара ${m.pi+2} из ${m.plan.length}</div></div>
+    <div class="col grow center ${tc(G.turn%2)}">${top}
+      <div class="ticket"><div class="muted">Телефон берёт</div><h2 class="who" data-fit="">${esc(p.name)}</h2><div class="muted">Никому не показывай свой ответ</div></div>
+      <div class="chips"><span class="chip">Ответили <b>${G.turn}</b> из ${G.players.length}</span></div>
     </div>
-    <button class="btn primary big" data-act="match-next">Дальше</button>`; },
-
-  "match-end": () => { const m = S.x.match, rows = m.plan.map((pr,i)=>({pr, k:m.score[i] || 0})).sort((a,b)=>b.k-a.k), top = rows.length ? rows[0].k : 0, win = rows.filter(r=>r.k===top); return `
-    ${head("Совпадение")}
-    <div class="col" style="gap:var(--s1)">
-      <div class="eyebrow">${!top ? "Игра окончена" : win.length > 1 ? "Самые дружные пары: " + win.length : "Самая дружная пара"}</div>
-      <h2 class="h-l" ${top && win.length === 1 ? 'data-fit=""' : ""}>${!top ? "Никто ни разу не совпал" : win.length === 1 ? mName(win[0].pr[0]) + " и " + mName(win[0].pr[1]) : "Ничья: по " + top + " из " + m.per}</h2>
-      <div class="muted">${!top ? "Зато никто не подглядывал" : matchVerdict(top, m.per)}</div>
+    <button class="btn team big ${tc(G.turn%2)}" data-act="m-show">Показать тему</button>
+    ${G.turn === 0 ? `<button class="btn quiet" data-act="m-newq">Другая тема</button>` : ""}`; }
+    if(G.phase === "answer"){ const mine = me && mDone(me), none = !G.players.some(mDone); return `
+    ${head("Совпадение")}${status}${top}
+    ${card}
+    ${!me ? `<div class="muted" style="text-align:center">Ты зайдёшь в игру со следующего раунда</div>` : mine ? `
+      <div class="panel col" style="padding:var(--s4);gap:var(--s1)"><div class="eyebrow">Твой ответ</div><b style="font-size:var(--t-l)">${me.ans ? esc(me.ans) : "— не знаю"}</b>
+      <div class="muted" id="m-wait">${mWaitText(G)}</div>
+      <div class="chips" style="justify-content:flex-start">${G.players.map(p=>`<span class="chip">${mDone(p) ? "<b>" + esc(p.name) + "</b>" : esc(p.name) + (p.on ? " думает" : " не в сети")}</span>`).join("")}</div></div>` : `
+      ${field("Ответить")}<div class="muted" id="m-wait" style="text-align:center">${mWaitText(G)}</div>`}
+    ${host && mine ? `<button class="btn quiet" data-act="m-reveal">Раскрыть, не дожидаясь остальных</button>` : ""}
+    ${host && none ? `<button class="btn quiet" data-act="m-newq">Другая тема</button>` : ""}`; }
+    if(G.phase === "reveal"){ const gs = G.groups || [], silent = G.players.filter(p => !gs.some(g => g.ids.includes(p.id))), last = G.r >= G.total - 1; return `
+    ${head("Совпадение")}${status}
+    <div class="col" style="gap:var(--s1)"><div class="eyebrow">Раунд ${G.r+1} из ${G.total}</div><h2 class="h-l">${esc(G.q)}</h2>
+      <div class="muted">${host ? "Похожие ответы можно объединить: нажми на один, потом на другой" : gs.some(g => g.ids.length > 1) ? "Совпавшие получают очки" : "Никто не совпал"}</div></div>
+    <div class="list grow scroll">
+      ${gs.map((g,i)=>`<${host ? "button" : "div"} class="item gi ${g.ids.length > 1 ? "hit" : ""}" ${host ? `data-act="m-merge" data-i="${i}"` : ""} aria-pressed="${host ? i === mSel : g.ids.length > 1}"><span><b>${esc(g.text)}</b><i>${names(g.ids)}</i></span><em>${g.ids.length > 1 ? "+" + (g.ids.length-1) + (g.ids.length > 2 ? " каждому" : "") : "один"}</em></${host ? "button" : "div"}>`).join("")}
+      ${silent.length ? `<div class="muted" style="padding:var(--s2) var(--s4)">Без ответа: ${silent.map(p => esc(p.name)).join(", ")}</div>` : ""}
+      <div class="chips" style="justify-content:flex-start;padding:var(--s2) var(--s1)">${board(true).map(x=>`<span class="chip">${esc(x.p.name)} <b>${x.s}</b></span>`).join("")}</div>
     </div>
-    <div class="list grow scroll">${rows.map(r=>`<div class="item" aria-pressed="${top > 0 && r.k===top}"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${mName(r.pr[0])} и ${mName(r.pr[1])}</span><em>${r.k} из ${m.per}</em></div>`).join("")}</div>
-    <button class="btn primary big" data-act="match-deal">Ещё раз, новые пары</button>
-    <button class="btn quiet" data-act="match-back">Изменить игроков</button>`; },
+    ${host ? `<button class="btn primary big" data-act="m-next">${last ? "К итогам" : "Следующий раунд"}</button>${G.merged ? `<button class="btn quiet" data-act="m-unmerge">Отменить объединения</button>` : ""}`
+           : `<div class="muted" style="text-align:center">Ждём ведущего</div>`}`; }
+    const rows = board(false), best = rows.length ? rows[0].s : 0, win = rows.filter(x => x.s === best); return `
+    ${head("Совпадение")}${status}
+    <div class="col" style="gap:var(--s1)"><div class="eyebrow">${!best ? "Игра окончена" : win.length > 1 ? "Ничья" : "На одной волне со всеми"}</div>
+      <h2 class="h-l">${!best ? "Никто ни с кем не совпал" : win.map(x => esc(x.p.name)).join(", ")}</h2>
+      <div class="muted">${!best ? "Редкий случай: вы совсем разные" : best + " " + plural(best,"очко","очка","очков")}</div></div>
+    <div class="list grow scroll">${rows.map(x=>`<div class="item" aria-pressed="${best > 0 && x.s === best}"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.p.name)}</span><em>${x.s}</em></div>`).join("")}</div>
+    ${host ? `<button class="btn primary big" data-act="m-again">Ещё раз</button>` : `<div class="muted" style="text-align:center">Ведущий может начать ещё раз</div>`}
+    <button class="btn quiet" data-act="m-leave">${local ? "Изменить игроков" : host ? "Закрыть комнату" : "Выйти"}</button>`; },
 
   home: () => `
     <header class="hero">
@@ -848,7 +1010,8 @@ Object.assign(V, {
 });
 
 const X = {   // actions of the party games; each one redraws the screen
-  home(){ matchStop(); clearInterval(xCountId); xCountId = null; stopClock(); clearInterval(countId); countId = null; lockOff(); S.screen = "home"; },
+  home(){ if(mx().mode !== "host") mClose();   // the host keeps the room open while looking at the menu
+    clearInterval(xCountId); xCountId = null; stopClock(); clearInterval(countId); countId = null; lockOff(); S.screen = "home"; },
   open(b){
     unlockAudio(); S.screen = b.dataset.g;
     if(S.screen === "croc" && !S.x.croc.cur) crocWord();
@@ -876,15 +1039,25 @@ const X = {   // actions of the party games; each one redraws the screen
   "tod-d"(){ S.x.tod.kind = "d"; S.x.tod.cur = nextFrom(DARE, S.x.tod.used); sfx.tap(); },
   "tod-next"(){ S.x.tod.kind = ""; },
   "most-next"(){ S.x.most.cur = nextFrom(MOST, S.x.most.used); sfx.tap(); },
-  "match-n"(b){ const m = S.x.match; m.n = Math.min(12, Math.max(2, m.n + +b.dataset.d)); },
-  "match-deal"(){ unlockAudio(); matchDeal(); sfx.go(); },
-  "match-back"(){ matchStop(); S.screen = "match-setup"; },
-  "match-count"(){ unlockAudio(); matchCount(); },
-  "match-skip"(){ const m = S.x.match; if(m.phase === "read" && Date.now() - drawAt >= 500){ m.cur = nextFrom(MATCH_Q, m.used); sfx.skip(); } },
-  "match-redo"(){ const m = S.x.match; if(m.phase === "say" && Date.now() - drawAt >= 500){ m.phase = "read"; drawAt = Date.now(); m.cur = nextFrom(MATCH_Q, m.used); sfx.tap(); } },   // somebody spoke early or late
-  "match-yes"(){ matchMark(true); },
-  "match-no"(){ matchMark(false); },
-  "match-next"(){ const m = S.x.match; if(Date.now() - drawAt < 500) return; if(m.pi < m.plan.length - 1){ m.pi++; m.qi = 0; m.phase = "read"; drawAt = Date.now(); m.cur = nextFrom(MATCH_Q, m.used); S.screen = "match-play"; sfx.tap(); } else S.screen = "match-end"; }
+  "match-n"(b){ const m = mx(); m.n = Math.min(M_MAX, Math.max(2, m.n + +b.dataset.d)); },
+  "m-mode"(b){ const m = mx(); if(!m.G){ m.mode = b.dataset.v === "net" ? "net" : "local"; mErr = ""; } },
+  "m-start-local"(){ const m = mx(); unlockAudio(); mClose(); m.mode = "local"; mNewGame([...Array(m.n).keys()].map(i => ({id:"l"+i, name:mClean(m.names[i], 14) || ("Игрок " + (i+1))}))); mDraft = ""; S.screen = "match-play"; sfx.go(); },
+  "m-create"(){ const m = mx(); unlockAudio(); if(!mClean(m.me, 14)){ mErr = "Сначала введи своё имя"; return; } mErr = ""; mHost(true); },
+  "m-join"(){ const m = mx(); unlockAudio(); if(!mClean(m.me, 14)){ mErr = "Сначала введи своё имя"; return; } if(!/^\d{4}$/.test(m.code)){ mErr = "Код комнаты — 4 цифры, спроси у ведущего"; return; } mErr = ""; m.G = null; mJoin(); },
+  "m-resume"(){ unlockAudio(); mResume(); },
+  "m-leave"(){ mLeave(); },
+  "m-show"(){ const G = mx().G; if(G && mx().mode === "local" && G.phase === "answer"){ G.show = true; mDraft = ""; } },
+  "m-newq"(){ const m = mx(), G = m.G; if(G && mIsHost() && G.phase === "answer" && !G.players.some(p => p.ans != null)){ G.q = nextFrom(MATCH_Q, m.used); sfx.skip(); mPush(); } },
+  "m-submit"(){ const t = mClean(mDraft, 24); if(t) mSend(t); },
+  "m-pass"(){ mSend(""); },
+  "m-reveal"(){ if(mx().mode === "host"){ mReveal(); mPush(); } },
+  "m-merge"(b){ const G = mx().G, i = +b.dataset.i; if(!G || !mIsHost() || G.phase !== "reveal" || !G.groups[i]) return;
+    if(mSel < 0 || !G.groups[mSel]) mSel = i; else if(mSel === i) mSel = -1;
+    else { G.groups[mSel].ids.push(...G.groups[i].ids); G.groups.splice(i, 1); G.groups.sort((a,b) => b.ids.length - a.ids.length); G.merged = true; mSel = -1; sfx.ok(); mPush(); } },
+  "m-unmerge"(){ const G = mx().G; if(G && mIsHost() && G.phase === "reveal"){ G.groups = mGroups(G).sort((a,b) => b.ids.length - a.ids.length); G.merged = false; mSel = -1; mPush(); } },
+  "m-next"(){ if(!mIsHost() || Date.now() - drawAt < 500) return; mNext(); if(mx().G) mx().G.merged = false; mPush(); },
+  "m-begin"(){ const G = mx().G; if(G && mx().mode === "host" && G.phase === "lobby" && G.players.length > 1){ mRound(); sfx.go(); mPush(); } },
+  "m-again"(){ const G = mx().G; if(G && mIsHost() && G.phase === "end"){ G.players.forEach(p => p.score = 0); G.r = 0; G.total = mx().rounds; mRound(); sfx.go(); mPush(); } },
 };
 function whoMark(ok){
   const w = S.x.who;
@@ -897,6 +1070,9 @@ function whoMark(ok){
 app.addEventListener("input", e => {
   const d = e.target.dataset;
   if(d.mn !== undefined){ S.x.match.names[+d.mn] = e.target.value; save(); return; }
+  if(d.mf === "ans"){ mDraft = e.target.value; return; }
+  if(d.mf === "me"){ S.x.match.me = e.target.value; save(); return; }
+  if(d.mf === "code"){ const v = e.target.value.replace(/\D/g, "").slice(0, 4); if(v !== e.target.value) e.target.value = v; S.x.match.code = v; save(); return; }
   if(d.t === undefined) return;
   if(d.f === "name"){
     S.teams[+d.t].name = e.target.value;
@@ -904,6 +1080,12 @@ app.addEventListener("input", e => {
     if(fb) fb.textContent = e.target.value.trim() || ("Команда " + (+d.t+1));
   } else S.teams[+d.t].players[+d.i] = e.target.value;
   save();
+});
+app.addEventListener("keydown", e => {   // Enter in a field of the matching game presses its button
+  if(e.key !== "Enter") return;
+  const act = e.target.id === "m-ans" ? "m-submit" : e.target.id === "m-code" ? "m-join" : e.target.id === "m-me" ? "" : null;
+  if(act === null) return; e.preventDefault(); e.target.blur();
+  const b = act && app.querySelector(`[data-act="${act}"]`); if(b) b.click();
 });
 app.addEventListener("click", e => {
   const b = e.target.closest("[data-act]"); if(!b) return;
@@ -957,7 +1139,7 @@ app.addEventListener("click", e => {
 /* ---------- boot ---------- */
 function start(data){
   clearInterval(timerId); timerId = null;
-  const valid = d => d && V[d.screen] && d.cfg && Array.isArray(d.hat) && Array.isArray(d.all) && Array.isArray(d.log)
+  const valid = d => d && (V[d.screen] || /^match-/.test(d.screen)) && d.cfg && Array.isArray(d.hat) && Array.isArray(d.all) && Array.isArray(d.log)
     && Array.isArray(d.teams) && d.teams.length === 2 && d.teams.every(t => t && Array.isArray(t.players) && t.players.length >= MIN_P && t.players.length <= MAX_P && Array.isArray(t.score));
   let saved = valid(data) ? data : null;
   if(!saved){ try{ const d = JSON.parse(localStorage.getItem(KEY)); if(valid(d)) saved = d; }catch(e){} }
@@ -966,14 +1148,18 @@ function start(data){
   const dx = freshX(); for(const k in dx) dx[k] = Object.assign(dx[k], (S.x || {})[k] || {}); S.x = dx;
   clearInterval(xCountId); xCountId = null;
   if(S.screen === "who-play" || S.screen === "who-count") S.screen = "who-setup";   // reloaded mid-turn
-  { const m = S.x.match; clearInterval(mCountId); mCountId = null;   // a saved game of pairs must still add up, or it starts over
-    m.n = Math.min(12, Math.max(2, m.n|0 || 4)); if(![3,5,7].includes(m.per)) m.per = 5; if(![1,2,3].includes(m.k)) m.k = 2;
+  { const m = S.x.match, G = m.G;   // a saved game must still add up, or it is dropped
+    m.n = Math.min(M_MAX, Math.max(2, m.n|0 || 4)); if(![5,8,12].includes(m.rounds)) m.rounds = 8;
+    if(!["local","net","host","join"].includes(m.mode)) m.mode = "local";
     if(!Array.isArray(m.names)) m.names = []; m.names = [...Array(12).keys()].map(i => typeof m.names[i] === "string" ? m.names[i] : "");
-    const ok = Array.isArray(m.plan) && m.plan.length && Array.isArray(m.score) && m.score.length === m.plan.length && m.pi >= 0 && m.pi < m.plan.length
-      && m.plan.every(p => Array.isArray(p) && p.length === 2 && p.every(i => i >= 0 && i < m.n)) && m.qi >= 0 && m.qi <= m.per && typeof m.cur === "string" && m.cur;
-    if(S.screen.startsWith("match-") && S.screen !== "match-setup" && !ok) S.screen = "match-setup";
-    if(m.phase !== "say") m.phase = "read";
-    if(S.screen === "match-play" && m.qi >= m.per) S.screen = m.pi >= m.plan.length - 1 ? "match-end" : "match-res"; }
+    ["me","code","pid"].forEach(k => { if(typeof m[k] !== "string") m[k] = ""; }); if(!Array.isArray(m.used)) m.used = [];
+    const ok = G && typeof G === "object" && ["lobby","answer","reveal","end"].includes(G.phase) && Array.isArray(G.players) && G.players.length && G.players.length <= M_MAX
+      && G.players.every(p => p && typeof p.id === "string" && typeof p.name === "string" && typeof p.score === "number") && typeof G.q === "string" && G.r >= 0 && G.total > 0
+      && (G.phase !== "reveal" || Array.isArray(G.groups)) && (m.mode !== "local" || G.phase !== "answer" || (G.turn >= 0 && G.turn < G.players.length));
+    if(!ok){ m.G = null; if(m.mode === "host" || m.mode === "join") m.mode = "net"; }
+    mClose(); mDraft = ""; mSel = -1;
+    if(/^match-/.test(S.screen)){ if(S.screen === "match-play" && m.G) mResume(); else S.screen = "match-setup"; }
+    else if(m.G && m.mode === "join") m.G = null; }
   if(S.cfg.first !== 1) S.cfg.first = 0;
   if(![0,1,2].includes(S.cfg.level)) S.cfg.level = 1;
   if(![30,50,80].includes(S.cfg.words)) S.cfg.words = 50;   // older saves had 40 and 60
@@ -987,11 +1173,11 @@ function start(data){
 }
 function onHide(){   // a call, a notification or a locked screen must not eat the turn
   if(timerId !== null && S.screen === "turn"){ stopClock(); S.paused = true; render(); }
-  else if(mCountId !== null){ matchStop(); render(); }
   else if(countId !== null && S.screen === "count"){ clearInterval(countId); countId = null; S.screen = "ready"; render(); }
   save();
 }
-document.addEventListener("visibilitychange", () => { if(document.hidden) onHide(); else if(HAT_PLAY.includes(S.screen)) lockOn(); });
+document.addEventListener("visibilitychange", () => { if(document.hidden) onHide(); else { if(HAT_PLAY.includes(S.screen)) lockOn();
+  if(S.screen === "match-play" && mx().G){ if(mx().mode === "join" && mNet.st !== "open") { mJoin(); render(); } else if(mx().mode === "host" && mNet.st === "error") { mHost(false); render(); } } } });
 window.addEventListener("pagehide", onHide);
 window.claude?.hot?.snapshot?.(() => S);
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
