@@ -589,7 +589,7 @@ function freshX(){
           croc:{cur:"",show:false,n:0,used:[]},
           tod:{kind:"",cur:"",used:[]},
           most:{cur:"",used:[]},
-          match:{mode:"local",n:4,names:Array(12).fill(""),rounds:8,me:"",code:"",pid:"",G:null,used:[]}};
+          match:{mode:"local",n:4,names:Array(12).fill(""),rounds:6,me:"",code:"",pid:"",G:null,used:[]}};
 }
 function nextFrom(list, used){   // a random item not shown yet; the list starts over when it runs out
   let pool = list.filter(w => !used.includes(w));
@@ -630,7 +630,8 @@ function mType(r, total, n){   // the kinds of round take turns; the last one is
   return t === "pair" && n < 3 ? "unique" : t;
 }
 const mGPts = (G, g) => mT_(G).hit(g.ids.length) ? mT_(G).pts(g.ids.length) * (G.mult || 1) : 0;   // what one answer brings each of its authors
-function mPts(G, id){ return (G.groups || []).reduce((a, g) => a + (g.ids.includes(id) ? mGPts(G, g) : 0), 0); }
+const mAuto = (G, id) => (G.groups || []).reduce((a, g) => a + (g.ids.includes(id) ? mGPts(G, g) : 0), 0);   // points by the rules
+function mPts(G, id){ return Math.max(0, mAuto(G, id) + ((G.adj || {})[id] || 0)); }   // plus the host's correction by hand
 const mList = v => (Array.isArray(v) ? v : []).slice(0, 5).map(x => mClean(typeof x === "string" ? x : "", 20)).filter((x, i, a) => mNorm(x) && a.findIndex(y => mNorm(y) === mNorm(x)) === i);
 function mNewGame(players){
   const m = mx();
@@ -638,7 +639,7 @@ function mNewGame(players){
          players: players.map(p => ({id:p.id, name:p.name, score:0, ans:null, on:true}))};
   if(m.mode === "local") mRound();
 }
-function mRound(){ const m = mx(), G = m.G; G.phase = "answer"; G.q = nextFrom(MATCH_Q, m.used); G.type = mType(G.r, G.total, G.players.length); G.mult = G.r >= G.total - 1 && G.total > 1 ? 2 : 1; G.turn = 0; G.show = false; G.groups = null; G.players.forEach(p => p.ans = null); mDraft = ["","","","",""]; mSel = -1; }
+function mRound(){ const m = mx(), G = m.G; G.phase = "answer"; G.q = nextFrom(MATCH_Q, m.used); G.type = mType(G.r, G.total, G.players.length); G.mult = G.r >= G.total - 1 && G.total > 1 ? 2 : 1; G.turn = 0; G.show = false; G.groups = null; G.adj = {}; G.players.forEach(p => p.ans = null); mEdit = false; mDraft = ["","","","",""]; mSel = -1; }
 function mGroups(G){   // the same answer, whatever its case and punctuation, is one group
   const map = new Map();
   G.players.forEach(p => mList(p.ans).forEach(a => { const k = mNorm(a); if(!map.has(k)) map.set(k, {text:a, ids:[]}); map.get(k).ids.push(p.id); }));
@@ -714,7 +715,7 @@ function mJoinT(code, h){
 const mCid = {};   // connection id -> player id, on the host
 function mViewFor(id){   // what one player may know: nobody's answers until the reveal
   const G = mx().G, hide = G.phase === "answer";
-  return {t:"state", code:mx().code, G:{phase:G.phase, r:G.r, total:G.total, q:G.q, type:G.type, mult:G.mult, groups:G.groups,
+  return {t:"state", code:mx().code, G:{phase:G.phase, r:G.r, total:G.total, q:G.q, type:G.type, mult:G.mult, adj:G.adj, groups:G.groups,
     players:G.players.map(p => ({id:p.id, name:p.name, score:p.score, on:p.on, done:p.ans != null, ans: hide && p.id !== id ? null : p.ans}))}};
 }
 function mPush(){ if(!mT || mx().mode !== "host" || !mx().G) return; for(const c in mCid) mT.send(c, mViewFor(mCid[c])); }
@@ -773,7 +774,7 @@ function mJoin(){
 function mResume(){ const m = mx(); if(!m.G) return false; S.screen = "match-play"; if(m.mode === "host"){ if(!mT) mHost(false); } else if(m.mode === "join") mJoin(); return true; }
 function mLeave(){ const m = mx(); if(m.mode === "host" && mT) for(const c in mCid) mT.send(c, {t:"closed"});   // tell the guests before the room goes
   mClose(); m.G = null; m.mode = m.mode === "local" ? "local" : "net"; mDraft = ["","","","",""]; mSel = -1; S.screen = "match-setup"; }
-let mErr = "";
+let mErr = "", mEdit = false;
 function mSend(list){   // my answer for this round: straight into the game on the host, over the wire from a guest
   const m = mx(), G = m.G, me = mMe(); if(!G || G.phase !== "answer" || !me || mDone(me)) return;
   if(m.mode === "local" && !G.show) return;
@@ -819,7 +820,7 @@ Object.assign(V, {
       ${net ? `
       <div class="card"><div class="tn"><b>Твоё имя</b></div>
         <input id="m-me" data-mf="me" value="${esc(m.me)}" placeholder="Как тебя зовут" maxlength="14" autocomplete="off"></div>
-      <div class="panel"><div class="opt"><span class="muted">Раундов</span>${xseg("match","rounds",[5,8,12])}</div></div>
+      <div class="panel"><div class="opt"><span class="muted">Раундов</span>${xseg("match","rounds",[6,8,12])}</div></div>
       <button class="btn primary big" data-act="m-create">Создать комнату</button>
       <div class="card"><div class="tn"><b>Или войти по коду</b></div>
         <div class="row"><input id="m-code" data-mf="code" value="${esc(m.code)}" placeholder="4 цифры" inputmode="numeric" maxlength="4" autocomplete="off" style="flex:1">
@@ -832,7 +833,7 @@ Object.assign(V, {
           <button data-act="match-n" data-d="1" aria-label="Больше игроков" ${m.n>=M_MAX?"disabled":""}>${IC.plus}</button></div></div>
         <div class="grid2">${[...Array(m.n).keys()].map(i=>`<input id="mn-${i}" data-mn="${i}" value="${esc(m.names[i] || "")}" placeholder="Игрок ${i+1}" maxlength="14" aria-label="Игрок ${i+1}">`).join("")}</div>
       </div>
-      <div class="panel"><div class="opt"><span class="muted">Раундов</span>${xseg("match","rounds",[5,8,12])}</div></div>
+      <div class="panel"><div class="opt"><span class="muted">Раундов</span>${xseg("match","rounds",[6,8,12])}</div></div>
       <div class="rule">Телефон идёт по кругу: каждый тайно печатает ответ и передаёт дальше.</div>`}`}
     </div>
     ${!m.G && !net ? `<button class="btn primary big" data-act="m-start-local">Начать</button>` : ""}`; },
@@ -884,13 +885,19 @@ Object.assign(V, {
     if(G.phase === "reveal"){ const gs = G.groups || [], silent = G.players.filter(p => !gs.some(g => g.ids.includes(p.id))), last = G.r >= G.total - 1; return `
     ${head("Совпадение")}${status}
     <div class="col" style="gap:var(--s1)"><div class="eyebrow">Раунд ${G.r+1} из ${G.total} · ${T.name}${dbl ? " · очки ×2" : ""}</div><h2 class="h-l">${esc(G.q)}</h2>
-      <div class="muted">${T.rule}${host ? ". Похожие ответы объединяются: нажми на один, потом на другой" : ""}</div></div>
+      <div class="muted">${T.rule}</div>
+      ${host ? `<div class="rule" role="status">${mSel >= 0 && gs[mSel] ? `Выбран ответ <b>«${esc(gs[mSel].text)}»</b>. Теперь нажми на ответ, который значит то же самое` : "Написали одно и то же по-разному? Нажми на один ответ, потом на другой — они станут одним"}</div>` : ""}</div>
     <div class="list grow scroll">
       <div class="chips" style="justify-content:flex-start;padding:var(--s1)">${board(true).map(x=>`<span class="chip">${esc(x.p.name)} <b>${x.s}</b>${mPts(G, x.p.id) ? ` <span style="color:var(--pos)">+${mPts(G, x.p.id)}</span>` : ""}</span>`).join("")}</div>
       ${gs.map((g,i)=>{ const k = mGPts(G, g); return `<${host ? "button" : "div"} class="item gi ${k ? "hit" : ""}" ${host ? `data-act="m-merge" data-i="${i}"` : ""} aria-pressed="${host ? i === mSel : k > 0}"><span><b>${esc(g.text)}</b><i>${names(g.ids)}</i></span><em>${k ? "+" + k + (g.ids.length > 1 ? " каждому" : "") : g.ids.length > 1 ? "совпали" : "один"}</em></${host ? "button" : "div"}>`; }).join("")}
       ${silent.length ? `<div class="muted" style="padding:var(--s2) var(--s4)">Без ответов: ${silent.map(p => esc(p.name)).join(", ")}</div>` : ""}
+      ${host ? (mEdit ? `<div class="panel col" style="gap:var(--s1);padding:var(--s3) var(--s4)"><div class="eyebrow">Очки за этот раунд</div>
+          ${G.players.map((p,i)=>`<div class="tn" style="padding:0"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(p.name)}</span><div class="stp">
+            <button data-act="m-adj" data-i="${i}" data-d="-1" aria-label="Убрать очко у ${esc(p.name)}" ${mPts(G, p.id) <= 0 ? "disabled" : ""}>${IC.minus}</button><b>${mPts(G, p.id)}</b>
+            <button data-act="m-adj" data-i="${i}" data-d="1" aria-label="Добавить очко ${esc(p.name)}">${IC.plus}</button></div></div>`).join("")}</div>`
+        : `<button class="link" data-act="m-edit" style="align-self:center">Поправить очки вручную</button>`) : ""}
     </div>
-    ${host ? `<button class="btn primary big" data-act="m-next">${last ? "К итогам" : "Следующий раунд"}</button>${G.merged ? `<button class="btn quiet" data-act="m-unmerge">Отменить объединения</button>` : ""}`
+    ${host ? `<button class="btn primary big" data-act="m-next">${last ? "К итогам" : "Следующий раунд"}</button>${G.merged || Object.values(G.adj || {}).some(v => v) ? `<button class="btn quiet" data-act="m-unmerge">Отменить правки</button>` : ""}`
            : `<div class="muted" style="text-align:center">Ждём ведущего</div>`}`; }
     const rows = board(false), best = rows.length ? rows[0].s : 0, win = rows.filter(x => x.s === best); return `
     ${head("Совпадение")}${status}
@@ -1070,7 +1077,10 @@ const X = {   // actions of the party games; each one redraws the screen
   "m-merge"(b){ const G = mx().G, i = +b.dataset.i; if(!G || !mIsHost() || G.phase !== "reveal" || !G.groups[i]) return;
     if(mSel < 0 || !G.groups[mSel]) mSel = i; else if(mSel === i) mSel = -1;
     else { G.groups[i].ids.forEach(id => { if(!G.groups[mSel].ids.includes(id)) G.groups[mSel].ids.push(id); }); G.groups.splice(i, 1); G.groups.sort((a,b) => b.ids.length - a.ids.length); G.merged = true; mSel = -1; sfx.ok(); mPush(); } },
-  "m-unmerge"(){ const G = mx().G; if(G && mIsHost() && G.phase === "reveal"){ G.groups = mGroups(G).sort((a,b) => b.ids.length - a.ids.length); G.merged = false; mSel = -1; mPush(); } },
+  "m-edit"(){ if(mIsHost()) mEdit = !mEdit; },
+  "m-adj"(b){ const G = mx().G, p = G && G.players[+b.dataset.i]; if(!p || !mIsHost() || G.phase !== "reveal") return;   // the host's word is final
+    G.adj = G.adj || {}; const want = Math.max(0, Math.min(99, mPts(G, p.id) + +b.dataset.d)); G.adj[p.id] = want - mAuto(G, p.id); sfx.tap(); mPush(); },
+  "m-unmerge"(){ const G = mx().G; if(G && mIsHost() && G.phase === "reveal"){ G.groups = mGroups(G).sort((a,b) => b.ids.length - a.ids.length); G.merged = false; G.adj = {}; mSel = -1; mPush(); } },
   "m-next"(){ if(!mIsHost() || Date.now() - drawAt < 500) return; mNext(); if(mx().G) mx().G.merged = false; mPush(); },
   "m-begin"(){ const G = mx().G; if(G && mx().mode === "host" && G.phase === "lobby" && G.players.length > 1){ mRound(); sfx.go(); mPush(); } },
   "m-again"(){ const G = mx().G; if(G && mIsHost() && G.phase === "end"){ G.players.forEach(p => p.score = 0); G.r = 0; G.total = mx().rounds; mRound(); sfx.go(); mPush(); } },
@@ -1166,7 +1176,7 @@ function start(data){
   clearInterval(xCountId); xCountId = null;
   if(S.screen === "who-play" || S.screen === "who-count") S.screen = "who-setup";   // reloaded mid-turn
   { const m = S.x.match, G = m.G;   // a saved game must still add up, or it is dropped
-    m.n = Math.min(M_MAX, Math.max(2, m.n|0 || 4)); if(![5,8,12].includes(m.rounds)) m.rounds = 8;
+    m.n = Math.min(M_MAX, Math.max(2, m.n|0 || 4)); if(![6,8,12].includes(m.rounds)) m.rounds = 6;
     if(!["local","net","host","join"].includes(m.mode)) m.mode = "local";
     if(!Array.isArray(m.names)) m.names = []; m.names = [...Array(12).keys()].map(i => typeof m.names[i] === "string" ? m.names[i] : "");
     ["me","code","pid"].forEach(k => { if(typeof m[k] !== "string") m[k] = ""; }); if(!Array.isArray(m.used)) m.used = [];
