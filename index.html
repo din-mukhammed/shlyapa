@@ -160,6 +160,26 @@ svg.ic{display:block;width:18px;height:18px;fill:none;stroke:currentColor;stroke
 .cardtext{font-family:var(--hand);font-weight:600;font-size:24px;line-height:1.3;text-wrap:balance}
 .slip,.btn{user-select:none;-webkit-user-select:none}
 .btn:disabled{opacity:.45;cursor:default}
+.wrow{display:flex;flex-direction:column;gap:var(--s1)}
+.wtop{display:flex;justify-content:space-between;align-items:baseline;gap:var(--s2);font-size:var(--t-s);line-height:20px}
+.wtop b{font-weight:600}
+.wtop span{color:var(--text-2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.wtop span b{color:var(--text)}
+.wtop span b.low{color:var(--accent)}
+.wrow small{font-size:var(--t-xs);line-height:16px;color:var(--text-3)}
+.meter{height:6px;border-radius:3px;background:var(--deep);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--accent);border-radius:3px}
+.card textarea{width:100%;min-height:76px;resize:vertical;background:var(--raised);border:0;border-radius:var(--r-in);padding:var(--s2) var(--s3);font:inherit;color:inherit}
+.card textarea::placeholder{color:var(--text-3)}
+.mine{display:flex;flex-wrap:wrap;gap:var(--s1) var(--s2);padding:var(--s1)}
+.achip.used{background:var(--deep);box-shadow:var(--edge);animation:none}
+.achip.used span{color:var(--text-3);text-decoration:line-through}
+.item.hrow{min-height:56px;padding:var(--s2) var(--s4)}
+.item.hrow span{display:flex;flex-direction:column;gap:2px;min-width:0}
+.item.hrow b{font-weight:600;font-size:var(--t-m);color:var(--text);overflow-wrap:anywhere}
+.item.hrow b em{font:inherit;color:var(--text-2)}
+.item.hrow b em.win{color:var(--accent)}
+.item.hrow i{font:400 var(--t-xs)/16px var(--ui);font-style:normal;color:var(--text-2)}
 .slip small{font-size:var(--t-xs);line-height:16px;color:var(--paper-muted)}
 .tally{position:absolute;top:20px;right:24px;font-size:var(--t-s);line-height:20px;font-weight:500;color:var(--paper-muted);font-variant-numeric:tabular-nums}
 .zones{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;gap:var(--s2)}
@@ -269,7 +289,7 @@ function fresh(){
   return {screen:"home", x:freshX(),
     teams:[{name:"Котелки",players:["","","",""],score:[0,0,0]},{name:"Цилиндры",players:["","","",""],score:[0,0,0]}],
     cfg:{words:50,time:60,rounds:3,first:0,level:1,sound:1,steal:1},
-    all:[],used:[],hat:[],round:0,team:0,pIdx:[0,0],ord:[[],[]],log:[],cur:null,msLeft:0,paused:false,confirm:false,why:"",carry:0,bonus:0};
+    all:[],used:[],hist:[],mine:[],hat:[],round:0,team:0,pIdx:[0,0],ord:[[],[]],log:[],cur:null,msLeft:0,paused:false,confirm:false,why:"",carry:0,bonus:0};
 }
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const tName = t => esc(S.teams[t].name.trim() || ("Команда " + (t+1)));
@@ -362,8 +382,10 @@ function newGame(){
     return out;
   };
   // easy: plain words only; mix: 35% plain, 30% odd and modern, 20% people and places, 15% hard; hard: 45% odd, 25% people and places, 30% hard
-  const n = S.cfg.words, lv = S.cfg.level, nFun = Math.round(n*[0,.3,.45][lv]), nKnow = Math.round(n*[0,.2,.25][lv]), nHard = [0, Math.round(n*.15), n - nFun - nKnow][lv];
-  S.all = shuffle(pick(FUN, nFun).concat(pick(KNOW, nKnow), pick(HARD, nHard), pick(WORDS, n - nFun - nKnow - nHard)));
+  // the player's own words go in first, up to a third of the hat, each once until the history is reset
+  const mineNew = shuffle(S.mine.filter(w => !S.used.includes(w))), nMine = Math.min(mineNew.length, Math.round(S.cfg.words / 3));
+  const n = S.cfg.words - nMine, lv = S.cfg.level, nFun = Math.round(n*[0,.3,.45][lv]), nKnow = Math.round(n*[0,.2,.25][lv]), nHard = [0, Math.round(n*.15), n - nFun - nKnow][lv];
+  S.all = shuffle(mineNew.slice(0, nMine).concat(pick(FUN, nFun),pick(KNOW, nKnow), pick(HARD, nHard), pick(WORDS, n - nFun - nKnow - nHard)));
   S.used = S.used.concat(S.all);
   S.hat = S.all.slice();
   S.teams.forEach(t => t.score = [0,0,0]);
@@ -441,7 +463,20 @@ function applyTurn(){
   if(!S.bonus){ S.pIdx[S.team] = (S.pIdx[S.team] + 1) % S.teams[S.team].players.length; S.team = 1 - S.team; }   // otherwise the same player goes on
   if(S.hat.length) S.screen = "ready";
   else if(!last){ S.round++; S.hat = S.all.slice(); S.screen = "round"; }
-  else S.screen = "final";
+  else { S.screen = "final"; saveGame(); }
+}
+function saveGame(){   // one line per finished game, newest first
+  S.hist.unshift({d:Date.now(), t:S.teams.map(t => [t.name.trim() || "Команда", total(S.teams.indexOf(t))]), lv:S.cfg.level, n:S.all.length, r:S.cfg.rounds});
+  S.hist = S.hist.slice(0, 100);
+}
+const WGROUPS = () => [["Обычные", WORDS, "все уровни, кроме «Сложных»"], ["Смешные и современные", FUN, "«Микс» и «Сложные»"], ["Познавательные", KNOW, "«Микс» и «Сложные»"], ["Сложные", HARD, "«Микс» и «Сложные»"], ["Мои слова", S.mine, "попадают в шляпу первыми"]];
+let wMsg = "", wDraft = "", wAsk = false;
+function addMine(text){   // own words: one per line or separated by commas
+  const known = new Set([...WORDS, ...FUN, ...KNOW, ...HARD, ...S.mine].map(w => w.toLowerCase().replace(/ё/g, "е")));
+  let add = 0, dup = 0;
+  text.split(/[,;\n]/).map(w => w.replace(/\s+/g, " ").trim().slice(0, 30)).filter(Boolean).forEach(w => {
+    const k = w.toLowerCase().replace(/ё/g, "е"); if(known.has(k)){ dup++; return; } if(S.mine.length >= 1000) return; known.add(k); S.mine.push(w); add++; });
+  return add ? "Добавлено: " + add + (dup ? ". Уже были в игре: " + dup : "") : dup ? "Эти слова уже есть в игре" : "Впиши слова через запятую или с новой строки";
 }
 
 /* ---------- views ---------- */
@@ -499,6 +534,7 @@ const V = {
         <div class="opt"><span class="muted">Звук</span><div class="seg">${["Выкл","Вкл"].map((l,i)=>`<button data-act="cfg" data-k="sound" data-v="${i}" aria-pressed="${S.cfg.sound===i}">${l}</button>`).join("")}</div></div>
       </div>
     </div>
+    <button class="link" data-act="words" style="align-self:center">Слова и история${S.hist.length ? " · " + S.hist.length + " " + plural(S.hist.length,"игра","игры","игр") : ""}</button>
     <button class="btn primary big" data-act="start">Наполнить шляпу</button>`,
 
   ready: () => { const t=S.team, r=ROUNDS[S.round]; return `
@@ -568,6 +604,32 @@ const V = {
     </div>
     <button class="btn primary big" data-act="next">Дальше</button>`; },
 
+  words: () => { const fmt = d => new Date(d).toLocaleDateString("ru-RU", {day:"numeric", month:"long"}) + ", " + new Date(d).toLocaleTimeString("ru-RU", {hour:"2-digit", minute:"2-digit"}); return `
+    <div class="bar"><button class="x" data-act="setup" aria-label="Назад">${IC.back}</button><div class="gname">Слова и история</div></div>
+    <div class="col grow scroll">
+      <div class="eyebrow">Слова не повторяются, пока в группе есть несыгранные. Когда группа кончится, она пойдёт по второму кругу</div>
+      <div class="panel col" style="gap:var(--s3);padding:var(--s3) var(--s4);flex:none">
+        ${WGROUPS().map(([name, list, where]) => { const all = list.length, done = list.filter(w => S.used.includes(w)).length, left = all - done; return `
+          <div class="wrow"><div class="wtop"><b>${name}</b><span>${all ? `осталось <b class="${left < 50 && name !== "Мои слова" ? "low" : ""}">${left}</b> из ${all}` : "пока нет"}</span></div>
+            <div class="meter"><i style="width:${all ? Math.round(done / all * 100) : 0}%"></i></div><small>сыграно ${done} · ${where}</small></div>`; }).join("")}
+      </div>
+      <div class="card"><div class="tn"><b>Добавить свои слова</b></div>
+        <textarea id="w-add" data-wf="add" rows="3" placeholder="Через запятую или с новой строки: наш физрук, поездка на Байкал, ..." aria-label="Свои слова">${esc(wDraft)}</textarea>
+        <button class="btn" data-act="words-add">Добавить в игру</button>
+        ${wMsg ? `<div class="rule" role="status">${esc(wMsg)}</div>` : ""}
+        ${S.mine.length ? `<div class="mine">${S.mine.map((w, i) => `<span class="achip${S.used.includes(w) ? " used" : ""}"><span>${esc(w)}</span><button data-act="words-del" data-i="${i}" aria-label="Убрать ${esc(w)}">${IC.x}</button></span>`).join("")}</div>
+          <small class="muted" style="padding:0 var(--s1)">Зачёркнутые уже были в шляпе</small>` : ""}
+      </div>
+      ${S.used.length ? (wAsk ? `<div class="panel col" style="gap:var(--s2);padding:var(--s3) var(--s4);flex:none"><b>Все слова снова станут несыгранными. Точно?</b>
+          <div class="row"><button class="btn" data-act="words-reset-yes" style="flex:1">Да, начать заново</button><button class="btn quiet" data-act="words-reset-no" style="flex:1">Нет</button></div></div>`
+        : `<button class="link" data-act="words-reset" style="align-self:center">Начать слова заново</button>`) : ""}
+      <div class="eyebrow" style="margin-top:var(--s2)">История игр${S.hist.length ? " · " + S.hist.length : ""}</div>
+      ${S.hist.length ? `<div class="list">${S.hist.map(g => { const [a, b] = g.t, w = a[1] === b[1] ? -1 : a[1] > b[1] ? 0 : 1; return `
+        <div class="item hrow"><span><b>${esc(a[0])} <em class="${w === 0 ? "win" : ""}">${a[1]}</em> : <em class="${w === 1 ? "win" : ""}">${b[1]}</em> ${esc(b[0])}</b>
+          <i>${fmt(g.d)} · ${LEVELS[g.lv] || ""} · ${g.n} ${plural(g.n,"слово","слова","слов")}</i></span></div>`; }).join("")}</div>`
+        : `<div class="muted">Здесь появятся законченные игры</div>`}
+    </div>`; },
+
   final: () => { const a=total(0), b=total(1), w = a===b ? -1 : a>b ? 0 : 1; return `
     <div class="col grow center ${w<0?"":tc(w)}">
       ${hat(110)}
@@ -578,7 +640,8 @@ const V = {
       ${[0,1].map(t=>`<tr class="${tc(t)} ${w===t?"win":""}"><td><span class="dot"></span>${tName(t)}</td>${S.teams[t].score.slice(0,S.cfg.rounds).map(s=>`<td>${s}</td>`).join("")}<td class="tot">${total(t)}</td></tr>`).join("")}</table></div>
     </div>
     <button class="btn primary big" data-act="again">Ещё раз с новыми словами</button>
-    <button class="btn quiet" data-act="setup">Изменить команды</button>`; }
+    <button class="btn quiet" data-act="setup">Изменить команды</button>
+    <button class="link" data-act="words" style="align-self:center">Слова и история</button>`; }
 };
 function sumLabel(){
   const n = S.log.filter(x=>x.ok).length, st = S.log.some(x=>!x.ok && x.steal);
@@ -1264,6 +1327,11 @@ const X = {   // actions of the party games; each one redraws the screen
   "tod-d"(){ S.x.tod.kind = "d"; S.x.tod.cur = nextFrom(DARE, S.x.tod.used); sfx.tap(); },
   "tod-next"(){ S.x.tod.kind = ""; },
   "most-next"(){ S.x.most.cur = nextFrom(MOST, S.x.most.used); sfx.tap(); },
+  "words-add"(){ wMsg = addMine(wDraft); if(/^Добавлено/.test(wMsg)) wDraft = ""; },
+  "words-del"(b){ const i = +b.dataset.i, w = S.mine[i]; if(w === undefined) return; S.mine.splice(i, 1); S.used = S.used.filter(x => x !== w); wMsg = "Убрано: " + w; },
+  "words-reset"(){ wAsk = true; },
+  "words-reset-no"(){ wAsk = false; },
+  "words-reset-yes"(){ S.used = []; wAsk = false; wMsg = "Все слова снова несыгранные"; },
   "match-n"(b){ const m = mx(); m.n = Math.min(M_MAX, Math.max(2, m.n + +b.dataset.d)); },
   "m-mode"(b){ const m = mx(); if(!m.G){ m.mode = b.dataset.v === "net" ? "net" : "local"; mErr = ""; } },
   "m-start-local"(){ const m = mx(); unlockAudio(); mClose(); m.mode = "local"; mNewGame([...Array(m.n).keys()].map(i => ({id:"l"+i, name:mClean(m.names[i], 14) || ("Игрок " + (i+1))}))); (mDraft = [], mTyping = ""); S.screen = "match-play"; sfx.go(); },
@@ -1304,6 +1372,7 @@ app.addEventListener("input", e => {
   if(d.mn !== undefined){ S.x.match.names[+d.mn] = e.target.value; save(); return; }
   if(d.mf === "ans"){ const v = e.target.value;   // "Москва, Казань" is two answers
     if(/[,;\n]/.test(v)){ const parts = v.split(/[,;\n]/); mTyping = parts.pop(); parts.forEach(mAdd); mPaint(); } else mTyping = v; return; }
+  if(d.wf === "add"){ wDraft = e.target.value; return; }
   if(d.mf === "me"){ S.x.match.me = e.target.value; save(); return; }
   if(d.mf === "code"){ const v = e.target.value.replace(/\D/g, "").slice(0, 4); if(v !== e.target.value) e.target.value = v; S.x.match.code = v; save(); return; }
   if(d.t === undefined) return;
@@ -1370,7 +1439,9 @@ app.addEventListener("click", e => {
       document.getElementById("apply").textContent = sumLabel(); v === 2 ? sfx.ok3() : sfx.tap(); save(); return; }
     case "apply": applyTurn(); S.screen === "final" ? sfx.win() : S.screen === "round" ? sfx.round() : sfx.tap(); break;
     case "next": S.screen = "ready"; sfx.tap(); break;
-    case "setup": S.screen = "setup"; break;
+    case "setup": S.screen = "setup"; wAsk = false; wMsg = ""; break;
+    case "words": S.screen = "words"; wAsk = false; wMsg = ""; break;
+
     case "reset": if(S.screen === "turn" && timerId !== null){ stopClock(); S.paused = true; } S.confirm = true; break;
     case "reset-yes": stopClock(); clearInterval(countId); countId = null; S.screen = "setup"; break;
     case "reset-no": break;
@@ -1387,6 +1458,10 @@ function start(data){
   if(!saved){ try{ const d = JSON.parse(localStorage.getItem(KEY)); if(valid(d)) saved = d; }catch(e){} }
   S = Object.assign(fresh(), saved || {});
   S.confirm = false;
+  if(!Array.isArray(S.used)) S.used = [];
+  S.hist = Array.isArray(S.hist) ? S.hist.filter(g => g && typeof g.d === "number" && Array.isArray(g.t) && g.t.length === 2 && g.t.every(t => Array.isArray(t) && typeof t[0] === "string" && typeof t[1] === "number")).slice(0, 100) : [];
+  S.mine = Array.isArray(S.mine) ? [...new Set(S.mine.filter(w => typeof w === "string" && w.trim()).map(w => w.trim().slice(0, 30)))].slice(0, 1000) : [];
+  if(S.screen === "words") S.screen = "setup";
   const dx = freshX(); for(const k in dx) dx[k] = Object.assign(dx[k], (S.x || {})[k] || {}); S.x = dx;
   clearInterval(xCountId); xCountId = null;
   if(S.screen === "who-play" || S.screen === "who-count") S.screen = "who-setup";   // reloaded mid-turn
@@ -1425,7 +1500,7 @@ const vv = window.visualViewport; let vMax = 0, vOr = "";
 function vfit(){
   if(!vv) return; const o = innerWidth > innerHeight ? "l" : "p"; if(o !== vOr){ vOr = o; vMax = 0; }
   vMax = Math.max(vMax, vv.height);
-  const el = document.activeElement, typing = !!el && el.tagName === "INPUT", kb = typing && vv.height < vMax - 120, was = document.body.classList.contains("kb");
+  const el = document.activeElement, typing = !!el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA"), kb = typing && vv.height < vMax - 120, was = document.body.classList.contains("kb");
   const r = document.documentElement.style; r.setProperty("--vh", Math.round(vv.height) + "px"); r.setProperty("--vt", Math.round(vv.offsetTop) + "px");
   document.body.classList.toggle("kb", kb);
   if(kb && !was){ window.scrollTo(0, 0); if(el.closest(".scroll")) el.scrollIntoView({block:"nearest"}); }
