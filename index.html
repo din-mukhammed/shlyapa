@@ -159,6 +159,7 @@ svg.ic{display:block;width:18px;height:18px;fill:none;stroke:currentColor;stroke
 .word{font-family:var(--hand);font-weight:700;line-height:1.1;letter-spacing:-.02em;max-width:100%;text-wrap:balance;overflow-wrap:normal}
 .cardtext{font-family:var(--hand);font-weight:600;font-size:24px;line-height:1.3;text-wrap:balance}
 .slip,.btn{user-select:none;-webkit-user-select:none}
+.btn:disabled{opacity:.45;cursor:default}
 .slip small{font-size:var(--t-xs);line-height:16px;color:var(--paper-muted)}
 .tally{position:absolute;top:20px;right:24px;font-size:var(--t-s);line-height:20px;font-weight:500;color:var(--paper-muted);font-variant-numeric:tabular-nums}
 .zones{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;gap:var(--s2)}
@@ -283,7 +284,8 @@ function rnd(n){   // a fair random integer below n, from the system generator w
 }
 function shuffle(a){ for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]];} return a; }
 const secs = ms => { const n = Math.ceil(ms/1000); return n + " " + plural(n,"секунда","секунды","секунд"); };
-const turnMs = (r = S.round) => Math.round(S.cfg.time * [1, .75, .5][r] / 5) * 5000;   // turns get shorter as the words get familiar
+const turnMs = () => S.cfg.time * 1000;   // every turn of every round lasts as long as was chosen at the start
+const MAX_SKIPS = 2;   // skips allowed in one turn
 const fx = document.getElementById("fx");
 function flash(kind){ fx.className = ""; void fx.offsetWidth; fx.className = kind; }
 function buzz(p){ try{ navigator.vibrate && navigator.vibrate(p); }catch(e){} }
@@ -401,7 +403,7 @@ function startCount(){   // 3, 2, 1 before the word appears
   }, 900);
 }
 function startTurn(){
-  streak = 0; lastMark = ""; S.log = []; S.cur = null; S.msLeft = S.bonus || turnMs(); S.bonus = 0; S.paused = false; S.screen = "turn";
+  streak = 0; lastMark = ""; S.log = []; S.skips = 0; S.cur = null; S.msLeft = S.bonus || turnMs(); S.bonus = 0; S.paused = false; S.screen = "turn";
   draw(); sfx.go(); run(); render();
 }
 function run(){
@@ -511,7 +513,7 @@ const V = {
       <div class="rule"><b>${r.name}.</b> ${tidy(r.rule)}${S.round===0 && S.cfg.steal ? "<br>Слово, на котором вышло время, соперники могут перехватить: одна попытка." : ""}</div>
       <div class="chips">
         <span class="chip">В шляпе <b>${S.hat.length}</b> ${plural(S.hat.length,"слово","слова","слов")}</span>
-        <span class="chip ${S.bonus?"hot":""}">${S.bonus ? "Осталось" : "На ход"} <b>${secs(S.bonus || turnMs())}</b></span>
+        <span class="chip ${S.bonus?"hot":""}">${S.bonus ? "Осталось" : "На ход"} <b>${secs(S.bonus || turnMs())}</b></span><span class="chip">Пропусков <b>${MAX_SKIPS}</b></span>
       </div>
     </div>
     <button class="btn team big ${tc(t)}" data-act="go">${S.bonus ? "Продолжить" : "Начать"}</button>`; },
@@ -535,7 +537,7 @@ const V = {
          <button class="btn primary big" data-act="resume">Продолжить</button>`
       : `<div class="slip ${lm ? "pop-"+lm : "pop"}"><div class="word" data-fit="${fs}">${esc(S.cur)}</div><small>в шляпе ещё ${remaining().length}</small></div>
          <button class="btn team huge ${tc(t)}" data-act="ok">Угадали</button>
-         <div class="row"><button class="btn quiet" data-act="skip">Пропустить</button><button class="btn quiet icon" data-act="pause" aria-label="Пауза">${IC.pause}</button></div>`}`; },
+         <div class="row"><button class="btn quiet" data-act="skip" ${(S.skips || 0) >= MAX_SKIPS ? "disabled" : ""}>${(S.skips || 0) >= MAX_SKIPS ? "Пропусков нет" : "Пропустить · " + (MAX_SKIPS - (S.skips || 0))}</button><button class="btn quiet icon" data-act="pause" aria-label="Пауза">${IC.pause}</button></div>`}`; },
 
   summary: () => { const t=S.team, late = S.why==="Время вышло" && S.log.length ? S.log.length-1 : -1, e = S.log[late];
     if(S.why==="Время вышло" && Date.now()-sumAt < STOP_MS) return `
@@ -562,7 +564,7 @@ const V = {
       <h2 class="roundno">Раунд ${S.round+1}<br><span>${r.name}</span></h2>
       <div class="rule">${tidy(r.rule)}</div>
       <div class="chips">${S.bonus ? `<span class="chip hot"><b>${pName(S.team,who(S.team))}</b> продолжает ход: осталось ${secs(S.bonus)}</span>` : ""}
-        ${turnMs() < turnMs(S.round-1) ? `<span class="chip">Ход теперь короче: <b>${secs(turnMs())}</b></span>` : ""}</div>
+</div>
     </div>
     <button class="btn primary big" data-act="next">Дальше</button>`; },
 
@@ -1355,7 +1357,7 @@ app.addEventListener("click", e => {
     case "start": newGame(); break;
     case "go": unlockAudio(); startCount(); return;
     case "ok": mark(true); streak++; lastMark = "ok"; flash("ok"); buzz(30); draw() ? (streak % 3 ? sfx.ok() : sfx.ok3()) : sfx.empty(); break;
-    case "skip": mark(false); streak = 0; lastMark = "skip"; flash("skip"); buzz([15,40,15]); draw(); sfx.skip(); break;
+    case "skip": if((S.skips || 0) >= MAX_SKIPS) return; S.skips = (S.skips || 0) + 1; mark(false); streak = 0; lastMark = "skip"; flash("skip"); buzz([15,40,15]); draw(); sfx.skip(); break;
     case "pause": stopClock(); S.paused = true; break;
     case "resume": unlockAudio(); S.paused = false; run(); break;
     case "toggle": {   // update in place: a full render would throw the list back to the top
