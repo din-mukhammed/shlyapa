@@ -171,6 +171,7 @@ svg.ic{display:block;width:18px;height:18px;fill:none;stroke:currentColor;stroke
 .meter i{display:block;height:100%;background:var(--accent);border-radius:3px}
 .card textarea{width:100%;min-height:76px;resize:vertical;background:var(--raised);border:0;border-radius:var(--r-in);padding:var(--s2) var(--s3);font:inherit;color:inherit}
 .card textarea::placeholder{color:var(--text-3)}
+#h-code{font:400 12px/16px ui-monospace,Menlo,monospace;word-break:break-all;color:var(--text-2)}
 .mine{display:flex;flex-wrap:wrap;gap:var(--s1) var(--s2);padding:var(--s1)}
 .achip.used{background:var(--deep);box-shadow:var(--edge);animation:none}
 .achip.used span{color:var(--text-3);text-decoration:line-through}
@@ -368,23 +369,27 @@ const sfx = {
 
 /* ---------- game logic ---------- */
 function newGame(){
-  const taken = new Set();
-  const pick = (list, n) => {   // unused words first, one word per group of look-alikes; start the list over when it runs out
-    const pool = shuffle(list.filter(w => !S.used.includes(w)));
-    if(pool.length < n) S.used = S.used.filter(w => !list.includes(w));
-    const order = pool.concat(shuffle(list.filter(w => !pool.includes(w)))), out = [];
-    for(const w of order){
-      if(out.length >= n) break;
-      if(w in GROUP){ if(taken.has(GROUP[w])) continue; taken.add(GROUP[w]); }
-      out.push(w);
-    }
-    for(const w of order){ if(out.length >= n) break; if(!out.includes(w)) out.push(w); }
+  // a word never comes back from game to game: when a group runs out, its share is made up from the other groups;
+  // the whole set starts over only when every word has been in the hat
+  const used = new Set(S.used), unused = l => l.filter(w => !used.has(w)), LISTS = [WORDS, FUN, KNOW, HARD];
+  if(LISTS.reduce((a, l) => a + unused(l).length, 0) < S.cfg.words){ S.used = S.used.filter(w => S.mine.includes(w)); used.clear(); S.used.forEach(w => used.add(w)); S.cycle = (S.cycle || 0) + 1; }
+  const taken = new Set(), chosen = new Set();
+  const pick = (list, n) => {   // unused words first, one word per group of look-alikes
+    const out = [], own = shuffle(unused(list)), other = LISTS.filter(l => l !== list).map(l => shuffle(unused(l)));
+    const add = (cands, strict) => { for(const w of cands){
+      if(out.length >= n) return; if(chosen.has(w)) continue;
+      if(w in GROUP){ if(strict && taken.has(GROUP[w])) continue; taken.add(GROUP[w]); }
+      chosen.add(w); out.push(w); } };
+    add(own, true); other.forEach(l => add(l, true));     // borrow from other groups before repeating anything
+    add(own, false); other.forEach(l => add(l, false));   // look-alikes only when nothing else is left
+    if(out.length < n) add(shuffle(list.slice()), false);   // cannot happen: the whole set was reset above
     return out;
   };
   // easy: plain words only; mix: 35% plain, 30% odd and modern, 20% people and places, 15% hard; hard: 45% odd, 25% people and places, 30% hard
   // the player's own words go in first, up to a third of the hat, each once until the history is reset
-  const mineNew = shuffle(S.mine.filter(w => !S.used.includes(w))), nMine = Math.min(mineNew.length, Math.round(S.cfg.words / 3));
+  const mineNew = shuffle(S.mine.filter(w => !used.has(w))), nMine = Math.min(mineNew.length, Math.round(S.cfg.words / 3));
   const n = S.cfg.words - nMine, lv = S.cfg.level, nFun = Math.round(n*[0,.3,.45][lv]), nKnow = Math.round(n*[0,.2,.25][lv]), nHard = [0, Math.round(n*.15), n - nFun - nKnow][lv];
+  mineNew.slice(0, nMine).forEach(w => chosen.add(w));
   S.all = shuffle(mineNew.slice(0, nMine).concat(pick(FUN, nFun),pick(KNOW, nKnow), pick(HARD, nHard), pick(WORDS, n - nFun - nKnow - nHard)));
   S.used = S.used.concat(S.all);
   S.hat = S.all.slice();
@@ -470,7 +475,17 @@ function saveGame(){   // one line per finished game, newest first
   S.hist = S.hist.slice(0, 100);
 }
 const WGROUPS = () => [["Обычные", WORDS, "все уровни, кроме «Сложных»"], ["Смешные и современные", FUN, "«Микс» и «Сложные»"], ["Познавательные", KNOW, "«Микс» и «Сложные»"], ["Сложные", HARD, "«Микс» и «Сложные»"], ["Мои слова", S.mine, "попадают в шляпу первыми"]];
-let wMsg = "", wDraft = "", wAsk = false;
+let wMsg = "", wDraft = "", wAsk = false, hCode = "", hDraft = "", hMsg = "";
+// the word history as a short code, one bit per word, so another phone can skip the same words
+const b64 = t => btoa(t).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+function histCode(){ const set = new Set(S.used);
+  return "SH1." + [WORDS, FUN, KNOW, HARD].map(l => { let t = ""; for(let i = 0; i < l.length; i += 8){ let c = 0; for(let j = 0; j < 8; j++) if(set.has(l[i+j])) c |= 1 << j; t += String.fromCharCode(c); } return b64(t); }).join("."); }
+function histLoad(code){   // merges: words played on either phone count as played; returns how many were new here
+  const p = String(code).replace(/\s+/g, "").split("."); if(p[0] !== "SH1" || p.length !== 5) return -1;
+  const set = new Set(S.used); let n = 0;
+  [WORDS, FUN, KNOW, HARD].forEach((l, k) => { let t = ""; try{ t = atob(p[k+1].replace(/-/g, "+").replace(/_/g, "/")); }catch(e){}
+    l.forEach((w, i) => { const c = t.charCodeAt(i >> 3); if(c && (c >> (i & 7)) & 1 && !set.has(w)){ set.add(w); S.used.push(w); n++; } }); });
+  return n; }
 function addMine(text){   // own words: one per line or separated by commas
   const known = new Set([...WORDS, ...FUN, ...KNOW, ...HARD, ...S.mine].map(w => w.toLowerCase().replace(/ё/g, "е")));
   let add = 0, dup = 0;
@@ -607,7 +622,7 @@ const V = {
   words: () => { const fmt = d => new Date(d).toLocaleDateString("ru-RU", {day:"numeric", month:"long"}) + ", " + new Date(d).toLocaleTimeString("ru-RU", {hour:"2-digit", minute:"2-digit"}); return `
     <div class="bar"><button class="x" data-act="setup" aria-label="Назад">${IC.back}</button><div class="gname">Слова и история</div></div>
     <div class="col grow scroll">
-      <div class="eyebrow">Слова не повторяются, пока в группе есть несыгранные. Когда группа кончится, она пойдёт по второму кругу</div>
+      <div class="eyebrow">Слова не повторяются от игры к игре. Когда группа кончается, шляпа добирает несыгранные слова из других групп. По второму кругу всё пойдёт, только когда сыграны все слова</div>
       <div class="panel col" style="gap:var(--s3);padding:var(--s3) var(--s4);flex:none">
         ${WGROUPS().map(([name, list, where]) => { const all = list.length, done = list.filter(w => S.used.includes(w)).length, left = all - done; return `
           <div class="wrow"><div class="wtop"><b>${name}</b><span>${all ? `осталось <b class="${left < 50 && name !== "Мои слова" ? "low" : ""}">${left}</b> из ${all}` : "пока нет"}</span></div>
@@ -623,6 +638,14 @@ const V = {
       ${S.used.length ? (wAsk ? `<div class="panel col" style="gap:var(--s2);padding:var(--s3) var(--s4);flex:none"><b>Все слова снова станут несыгранными. Точно?</b>
           <div class="row"><button class="btn" data-act="words-reset-yes" style="flex:1">Да, начать заново</button><button class="btn quiet" data-act="words-reset-no" style="flex:1">Нет</button></div></div>`
         : `<button class="link" data-act="words-reset" style="align-self:center">Начать слова заново</button>`) : ""}
+      <div class="card"><div class="tn"><b>Перенести на другой телефон</b></div>
+        <div class="rule" style="padding:0 var(--s1)">История слов хранится на этом телефоне. Скопируй код, отправь себе и вставь на другом телефоне — там тоже не выпадут уже сыгранные слова.</div>
+        <button class="btn" data-act="hist-copy">Скопировать код истории</button>
+        ${hCode ? `<textarea id="h-code" readonly rows="3" aria-label="Код истории">${esc(hCode)}</textarea>` : ""}
+        <textarea id="h-in" data-wf="code" rows="2" placeholder="Вставь сюда код с другого телефона" aria-label="Код с другого телефона">${esc(hDraft)}</textarea>
+        <button class="btn quiet" data-act="hist-load">Загрузить код</button>
+        ${hMsg ? `<div class="rule" role="status" style="padding:0 var(--s1)">${esc(hMsg)}</div>` : ""}
+      </div>
       <div class="eyebrow" style="margin-top:var(--s2)">История игр${S.hist.length ? " · " + S.hist.length : ""}</div>
       ${S.hist.length ? `<div class="list">${S.hist.map(g => { const [a, b] = g.t, w = a[1] === b[1] ? -1 : a[1] > b[1] ? 0 : 1; return `
         <div class="item hrow"><span><b>${esc(a[0])} <em class="${w === 0 ? "win" : ""}">${a[1]}</em> : <em class="${w === 1 ? "win" : ""}">${b[1]}</em> ${esc(b[0])}</b>
@@ -1330,6 +1353,9 @@ const X = {   // actions of the party games; each one redraws the screen
   "words-add"(){ wMsg = addMine(wDraft); if(/^Добавлено/.test(wMsg)) wDraft = ""; },
   "words-del"(b){ const i = +b.dataset.i, w = S.mine[i]; if(w === undefined) return; S.mine.splice(i, 1); S.used = S.used.filter(x => x !== w); wMsg = "Убрано: " + w; },
   "words-reset"(){ wAsk = true; },
+  "hist-copy"(){ hCode = histCode(); hMsg = "Код ниже. Если не скопировался сам, выдели его и скопируй";
+    try{ navigator.clipboard.writeText(hCode).then(() => { hMsg = "Код скопирован. Отправь его себе и вставь на другом телефоне"; if(S.screen === "words") render(); }, () => {}); }catch(e){} },
+  "hist-load"(){ const n = histLoad(hDraft); hMsg = n < 0 ? "Это не код истории. Скопируй его заново на другом телефоне" : n ? "Готово: ещё " + n + " " + plural(n,"слово отмечено","слова отмечены","слов отмечены") + " как сыгранные" : "Новых слов в коде нет — история уже совпадает"; if(n >= 0) hDraft = ""; },
   "words-reset-no"(){ wAsk = false; },
   "words-reset-yes"(){ S.used = []; wAsk = false; wMsg = "Все слова снова несыгранные"; },
   "match-n"(b){ const m = mx(); m.n = Math.min(M_MAX, Math.max(2, m.n + +b.dataset.d)); },
@@ -1373,6 +1399,7 @@ app.addEventListener("input", e => {
   if(d.mf === "ans"){ const v = e.target.value;   // "Москва, Казань" is two answers
     if(/[,;\n]/.test(v)){ const parts = v.split(/[,;\n]/); mTyping = parts.pop(); parts.forEach(mAdd); mPaint(); } else mTyping = v; return; }
   if(d.wf === "add"){ wDraft = e.target.value; return; }
+  if(d.wf === "code"){ hDraft = e.target.value; return; }
   if(d.mf === "me"){ S.x.match.me = e.target.value; save(); return; }
   if(d.mf === "code"){ const v = e.target.value.replace(/\D/g, "").slice(0, 4); if(v !== e.target.value) e.target.value = v; S.x.match.code = v; save(); return; }
   if(d.t === undefined) return;
@@ -1440,7 +1467,7 @@ app.addEventListener("click", e => {
     case "apply": applyTurn(); S.screen === "final" ? sfx.win() : S.screen === "round" ? sfx.round() : sfx.tap(); break;
     case "next": S.screen = "ready"; sfx.tap(); break;
     case "setup": S.screen = "setup"; wAsk = false; wMsg = ""; break;
-    case "words": S.screen = "words"; wAsk = false; wMsg = ""; break;
+    case "words": S.screen = "words"; wAsk = false; wMsg = ""; hMsg = ""; hCode = ""; break;
 
     case "reset": if(S.screen === "turn" && timerId !== null){ stopClock(); S.paused = true; } S.confirm = true; break;
     case "reset-yes": stopClock(); clearInterval(countId); countId = null; S.screen = "setup"; break;
@@ -1457,6 +1484,8 @@ function start(data){
   let saved = valid(data) ? data : null;
   if(!saved){ try{ const d = JSON.parse(localStorage.getItem(KEY)); if(valid(d)) saved = d; }catch(e){} }
   S = Object.assign(fresh(), saved || {});
+  if(!saved){ try{ const d = JSON.parse(localStorage.getItem(KEY)) || {}; ["used","hist","mine"].forEach(k => { if(Array.isArray(d[k])) S[k] = d[k]; }); }catch(e){} }   // a broken save keeps its word history
+  try{ navigator.storage && navigator.storage.persist && navigator.storage.persist().catch(() => {}); }catch(e){}   // ask the browser not to wipe it
   S.confirm = false;
   if(!Array.isArray(S.used)) S.used = [];
   S.hist = Array.isArray(S.hist) ? S.hist.filter(g => g && typeof g.d === "number" && Array.isArray(g.t) && g.t.length === 2 && g.t.every(t => Array.isArray(t) && typeof t[0] === "string" && typeof t[1] === "number")).slice(0, 100) : [];
